@@ -74,7 +74,17 @@ test("center, pan, zoom, reuse tiles, recenter, select location and cleanup play
     { steps: 10 },
   );
   await page.mouse.up();
-  await expect(surface).not.toHaveAttribute("data-center", initial);
+  // The DOM reflects the last painted frame. Wait for the full drag to be drawn
+  // before using its center as the reference for the zoom button.
+  const start = JSON.parse(initial);
+  const worldSize = 256 * 2 ** Number(await surface.getAttribute("data-zoom"));
+  await expect.poll(async () => {
+    const end = JSON.parse(await surface.getAttribute("data-center"));
+    return Math.max(
+      Math.abs((start.x - end.x) * worldSize - 90),
+      Math.abs((start.y - end.y) * worldSize - 50),
+    );
+  }).toBeLessThan(1);
   const panned = await surface.getAttribute("data-center");
   await page.getByRole("button", { name: "Zoom in", exact: true }).click();
   await expect(surface).toHaveAttribute("data-zoom", "8");
