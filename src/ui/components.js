@@ -1,8 +1,8 @@
 import { esc, time, forecastCondition, temp, rain, finite, fmt } from "./format.js";
 import { state } from "../app/state.js";
-export function metric(label, value, detail = "") {
+export function metric(label, value, detail = "", id = "") {
   return (
-    '<div class="metric"><div class="label">' +
+    '<div class="metric"' + (id ? ' data-metric="' + esc(id) + '"' : "") + '><div class="label">' +
     esc(label) +
     '</div><div class="value">' +
     esc(value) +
