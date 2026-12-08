@@ -41,6 +41,10 @@ export async function providers(page, adjustForecast = (data) => data) {
       localStorage.setItem(key, JSON.stringify(settings));
     }
   });
+  await mockProviderResponses(page, adjustForecast);
+}
+
+export async function mockProviderResponses(page, adjustForecast = (data) => data) {
   await page.route("https://**/*", async (route) => {
     const u = new URL(route.request().url());
     let body;

@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { providers } from "./fixtures.js";
+import { mockProviderResponses } from "./fixtures.js";
+
+test.beforeEach(async ({ page }) => mockProviderResponses(page));
 
 test("German is the first-run language and English preference persists", async ({
   page,
@@ -102,13 +104,12 @@ test("radar failures use the selected language", async ({ page }) => {
   });
   await page.route("https://api.rainviewer.com/**", (route) => route.abort());
   await page.goto("./");
-  await page.locator('[data-action="radar"]').first().click();
-  await expect(page.locator("main")).toContainText(
+  await expect(page.locator(".temperature")).toBeVisible();
+  await page.locator('.radar-entry [data-action="radar"]').click();
+  await expect(page.locator(".radar-screen [role=alert]")).toContainText(
     "Radar konnte nicht geladen werden",
   );
-  await expect(page.locator("main")).not.toContainText(
-    "Zoom out",
-  );
+  await expect(page.locator('[data-map="out"]')).toHaveAccessibleName("Verkleinern");
   await expect(page.locator(".map-surface")).toHaveAttribute(
     "aria-label",
     /Radarkarte/,
@@ -118,7 +119,6 @@ test("radar failures use the selected language", async ({ page }) => {
 test("legacy table templates are localized during migration", async ({
   page,
 }) => {
-  await providers(page);
   await page.addInitScript(() => {
     localStorage.setItem(
       "alpen.v1.settings",
