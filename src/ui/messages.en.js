@@ -1,5 +1,18 @@
 // Stable message keys for the English interface.
 export default {
+  "geosphere.claefDetail": "Alpine region · 1 km grid · up to 60 hours · updated every 3 hours",
+  "geosphere.comparison": "Comparison model",
+  "geosphere.unavailable": "Currently unavailable",
+  "geosphere.shadow": "Recorded in the forecast journal. Consensus weights will be adjusted after evaluation.",
+  "nowcast.title": "Precipitation in the next hours",
+  "nowcast.description": "Short-term forecast at 15-minute intervals, up to three hours from issue time.",
+  "nowcast.issued": "Issued {time}",
+  "nowcast.loading": "Updating short-term forecast…",
+  "nowcast.unavailable": "No valid short-term data currently available.",
+  "nowcast.stale": "Saved forecast – may be outdated.",
+  "nowcast.ready": "Precipitation amount per interval",
+  "nowcast.interval": "Values include rain and snow as water equivalent. Gaps are shown as —.",
+
   "legacy:Main navigation": "Main navigation",
   "legacy:Weather": "Weather",
   "legacy:Hourly": "Hourly",

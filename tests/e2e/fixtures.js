@@ -49,6 +49,7 @@ export async function mockProviderResponses(page, adjustForecast = (data) => dat
     const u = new URL(route.request().url());
     let body;
     if (u.hostname === "archive-api.open-meteo.com") body = history();
+    else if (u.hostname === "dataset.api.hub.geosphere.at") body = nowcastResponse(u.searchParams.get("lat_lon").split(",").map(Number));
     else if (u.hostname.includes("open-meteo"))
       body = u.hostname.includes("geocoding")
         ? {
@@ -56,7 +57,7 @@ export async function mockProviderResponses(page, adjustForecast = (data) => dat
               { name: "Vienna", latitude: 48.2082, longitude: 16.3738 },
             ],
           }
-        : adjustForecast(forecast(), u);
+        : { latitude: Number(u.searchParams.get("latitude")), longitude: Number(u.searchParams.get("longitude")), ...adjustForecast(forecast(), u) };
     else if (u.hostname.includes("warnungen"))
       body = {
         properties: {
@@ -85,4 +86,16 @@ export async function mockProviderResponses(page, adjustForecast = (data) => dat
       body: JSON.stringify(body),
     });
   });
+}
+
+
+export function nowcastResponse([latitude, longitude] = [47.0707, 15.4395], referenceTime = Math.floor(Date.now() / 900000) * 900000) {
+  return {
+    reference_time: new Date(referenceTime).toISOString(),
+    timestamps: Array.from({ length: 13 }, (_, i) => new Date(referenceTime + i * 900000).toISOString()),
+    features: [{
+      geometry: { type: "Point", coordinates: [longitude, latitude] },
+      properties: { parameters: { rr: { unit: "kg m-2", data: [0, 0, 0.2, null, 0.4, ...Array(8).fill(0)] } } },
+    }],
+  };
 }

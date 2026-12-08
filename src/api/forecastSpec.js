@@ -38,16 +38,30 @@ export const MODELS = [
     horizon: 384,
   },
 ];
+export const CLAEF = {
+  id: "geosphere_claef_austria",
+  name: "GeoSphere C-LAEF",
+  detail: "geosphere.claefDetail",
+  horizon: 60,
+  comparisonOnly: true,
+};
+// Conservative regional bounds. The returned grid point is checked as well.
+export function regionalLocation(l) {
+  return Number.isFinite(l.latitude) && Number.isFinite(l.longitude) &&
+    l.latitude >= 45.5 && l.latitude <= 49.48 &&
+    l.longitude >= 8.1 && l.longitude <= 17.74;
+}
 export function forecastParams(l, model, days = 16) {
     const p = {
       latitude: l.latitude,
       longitude: l.longitude,
       timezone: "auto",
       timeformat: "unixtime",
-      forecast_days: days,
+      forecast_days: model === CLAEF.id ? Math.min(days, 3) : days,
       models: model,
       hourly: (model === "best_match" ? [...CORE, ...EXTRA] : CORE).join(","),
     };
+    if (model === CLAEF.id) p.forecast_hours = CLAEF.horizon;
     if (model === "best_match") {
       p.current = [
         "temperature_2m",

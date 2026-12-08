@@ -1,3 +1,5 @@
+import { updateNowcastCard } from "./ui/nowcastView.js";
+import { loadNowcast } from "./api/nowcast.js";
 import { state, DEFAULT, settings } from "./app/state.js";
 import { render } from "./app/navigation.js";
 import { selectLocation, gps } from "./app/location.js";
@@ -98,9 +100,11 @@ document.addEventListener("click", (e) => {
         (k) =>
           k.startsWith("forecast:") ||
           k.startsWith("history:") ||
-          k.startsWith("warnings:"),
+          k.startsWith("warnings:") ||
+          k.startsWith("nowcast:"),
       )
       .forEach((k) => Store.remove(k));
+    state.nowcast = null;
     state.history = null;
     state.compare = null;
     status("Weather cache cleared. Current screen stays available.");
@@ -112,7 +116,7 @@ document.addEventListener("click", (e) => {
 });
 $("gps").onclick = gps;
 $("refresh").onclick = () => loadWeather(true);
-window.addEventListener("offline", updated);
+window.addEventListener("offline", () => { updated(); updateNowcastCard(); });
 window.addEventListener("online", () => {
   if (!state.busy) loadWeather();
 });
@@ -120,6 +124,7 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !state.busy) loadWeather();
 });
 setInterval(() => {
+  if (!document.hidden && state.view === "weather") loadNowcast({ ...state.location });
   if (
     !document.hidden &&
     !state.busy &&

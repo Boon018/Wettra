@@ -1,8 +1,16 @@
-# Wettra 1.6.1
+# Wettra 1.6.2
 
 [Wettra öffnen](https://boon018.github.io/Wettra/) · [Eigenständige HTML-Datei](https://boon018.github.io/Wettra/standalone.html) · [Scriptable-Widget einrichten](https://boon018.github.io/Wettra/widget.html)
 
 Wettra ist eine lokale, kontofreie Wetter-PWA für Österreich. Die Standardsprache ist Deutsch; in **Einstellungen → Sprache** kannst du auf Englisch wechseln. Standardort ist Graz. Vienna/Wien kann über die Ortswahl ausgewählt werden.
+
+## GeoSphere-Prognosen
+
+C-LAEF wird für Standorte im regionalen Gebiet über Open-Meteo abgerufen und in „Modelle“ mit Temperatur, Niederschlag und Wind verglichen. Das lokale Prognosejournal erfasst C-LAEF zur späteren Auswertung. Die Quelle verwendet das native Modell `geosphere_claef_austria` mit bis zu 60 Stunden Vorhersage. Die bestehende Konsensgewichtung wird erst nach Auswertung angepasst.
+
+INCA wird direkt vom GeoSphere Data Hub abgerufen. Die Wetterseite zeigt Niederschlagsmengen pro 15-Minuten-Intervall bis drei Stunden nach Ausgabe. Regen und Schnee sind als Wasseräquivalent enthalten. Der Ausgabezeitpunkt, gespeicherte Daten und fehlende Werte sind gekennzeichnet. Die App speichert je Ort einen Cache, aktualisiert frühestens nach 15 Minuten und pausiert die automatische Abfrage im Hintergrund. Nach Fehlern wird frühestens nach fünf Minuten automatisch erneut versucht. Abgelaufene Intervalle werden ausgeblendet.
+
+Die Kurzfristansicht ist eine Ergänzung zur stündlichen PWA- und Widget-Prognose. Scriptable verwendet weiterhin die gemeinsame Konsensberechnung. Datenquellen sind [GeoSphere INCA](https://data.hub.geosphere.at/dataset/nowcast-v1-15min-1km) und [C-LAEF via Open-Meteo](https://open-meteo.com/en/docs/geosphere-austria-api), mit Quellenangabe gemäß CC BY 4.0.
 
 ## Funktionen
 

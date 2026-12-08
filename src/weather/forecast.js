@@ -1,3 +1,5 @@
+import { CLAEF, regionalLocation } from "../api/forecastSpec.js";
+import { loadNowcast } from "../api/nowcast.js";
 import { state, settings } from "../app/state.js";
 import { Store } from "../storage/storage.js";
 import { key, $ } from "../ui/format.js";
@@ -28,6 +30,7 @@ export async function loadWeather(force = false) {
   state.warnings = Store.get("warnings:" + key(l));
   render();
   loadWarnings(l, seq, force);
+  loadNowcast(l, force);
   if (
     cache &&
     !force &&
@@ -46,7 +49,7 @@ export async function loadWeather(force = false) {
   state.busy = true;
   status("forecast.updating");
   $("refresh").disabled = true;
-  const ids = ["best_match", ...MODELS.map((m) => m.id)];
+  const ids = ["best_match", ...MODELS.map((m) => m.id), ...(regionalLocation(l) ? [CLAEF.id] : [])];
   const results = await Promise.allSettled(
     ids.map((id) =>
       Provider.forecast(l, id).then((raw) => ({
@@ -64,7 +67,7 @@ export async function loadWeather(force = false) {
     models = successes.filter((m) => m.id !== "best_match");
   state.busy = false;
   $("refresh").disabled = false;
-  if (!successes.length) {
+  if (!successes.some((m) => m.id !== CLAEF.id)) {
     state.error = {
       key: cache ? "forecast.failureSaved" : "forecast.failure",
     };
@@ -84,9 +87,9 @@ export async function loadWeather(force = false) {
         : null,
     base: base?.rows || [],
     models: models.map(({ id, rows }) => ({ id, rows })),
-    failures: ids.filter((id, i) => results[i].status === "rejected"),
+    failures: ids.filter((id, i) => id !== CLAEF.id && results[i].status === "rejected"),
   };
-  state.data.rows = consensus(base, models);
+  state.data.rows = consensus(base, models.filter((m) => m.id !== CLAEF.id));
   Store.set("forecast:" + key(l), state.data);
   prune("forecast:", 8);
   saveSnapshots(l, models, state.data.savedAt);

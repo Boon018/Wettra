@@ -76,7 +76,7 @@ test("late forecasts, history and search cannot overwrite selected location", as
   });
   await page.locator("#searchInput").fill("48.2082,16.3738");
   await page.locator("#searchForm button").click();
-  await expect.poll(() => pending.length).toBe(4);
+  await expect.poll(() => pending.length).toBe(5);
   await page.locator("#searchInput").fill("46.5,14.25");
   await page.locator("#searchForm button").click();
   await expect(page.locator(".temperature")).toBeVisible();

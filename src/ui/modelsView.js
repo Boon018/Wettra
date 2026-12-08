@@ -1,3 +1,5 @@
+import { CLAEF, regionalLocation } from "../api/forecastSpec.js";
+import { t } from "./i18n.js";
 import { state } from "../app/state.js";
 import { upcoming, metric } from "./components.js";
 import { Store } from "../storage/storage.js";
@@ -5,34 +7,35 @@ import { key, time, temp, rain, wind } from "./format.js";
 import { MODELS } from "../api/openMeteo.js";
 import { scoresHTML } from "../weather/modelScoring.js";
 export function modelView() {
+  const visibleModels = [...MODELS, ...(regionalLocation(state.location) ? [CLAEF] : [])];
   const d = state.data,
     h = upcoming()[0],
     snaps = Store.get("snapshots:" + key(state.location), []),
     scores = Store.get("scores:" + key(state.location));
   return (
     '<h2 class="headline">Behind the forecast</h2><section class="card"><h3>Regional detail. Global perspective.</h3><p class="muted">ICON gets the most influence in the first 48 hours. ECMWF takes the lead farther out. We renormalize weights whenever a model or variable is missing.</p><p class="footnote">This is an experimental heuristic, not a proven improvement over any provider. Alpine terrain and thunderstorms can differ sharply within one model grid cell.</p></section>' +
-    MODELS.map((m) => {
+    visibleModels.map((m) => {
       const model = d?.models.find((x) => x.id === m.id),
         r = model?.rows.find((x) => x.time === h?.time);
       return (
         '<section class="card"><div class="sectionhead"><h2>' +
         m.name +
         '</h2><span class="pill">' +
-        (model ? "Available" : "Unavailable") +
+        (m.comparisonOnly ? t(model ? "geosphere.comparison" : "geosphere.unavailable") : (model ? "Available" : "Unavailable")) +
         '</span></div><p class="muted">' +
-        m.detail +
+        (m.comparisonOnly ? t(m.detail) : m.detail) +
         '</p><div class="grid" style="margin-top:16px">' +
         metric("Next hour", temp(r?.temperature_2m)) +
         metric("Precipitation", rain(r?.precipitation)) +
         metric("Wind", wind(r?.wind_speed_10m)) +
         '</div><p class="footnote">Retrieved ' +
         (d ? time(d.savedAt / 1000) : "—") +
-        " · Only non-null hours contribute.</p></section>"
+        (m.comparisonOnly ? " · " + t("geosphere.shadow") + "</p></section>" : " · Only non-null hours contribute.</p></section>")
       );
     }).join("") +
     (d
       ? '<section class="card"><h2>Next 24 hours · temperature</h2><div class="scroll"><table><thead><tr><th>Hour</th>' +
-        MODELS.map((m) => "<th>" + m.name + "</th>").join("") +
+        visibleModels.map((m) => "<th>" + m.name + "</th>").join("") +
         "<th>Consensus</th></tr></thead><tbody>" +
         upcoming()
           .slice(0, 24)
@@ -41,7 +44,7 @@ export function modelView() {
               "<tr><td>" +
               time(r.time) +
               "</td>" +
-              MODELS.map(
+              visibleModels.map(
                 (m) =>
                   "<td>" +
                   temp(
