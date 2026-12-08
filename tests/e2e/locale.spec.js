@@ -20,6 +20,8 @@ test("German is the first-run language and English preference persists", async (
     "aria-label",
     "Hauptnavigation",
   );
+  const modelRange = page.locator('[data-metric="model-spread"] small');
+  await expect(modelRange).toHaveText("3 Modelle · Temperaturspanne");
   await page.locator('#nav [data-view="locations"]').click();
   await expect(page.locator("#searchForm button")).toHaveText("Suchen");
   await expect(page.locator("main")).not.toContainText(/findenen/i);
@@ -62,6 +64,8 @@ test("German is the first-run language and English preference persists", async (
   await page.locator('#nav [data-view="settings"]').click();
   await expect(page.locator("#language")).toHaveValue("en");
   await expect(page.locator("#nav")).toContainText("Weather");
+  await page.locator('#nav [data-view="weather"]').click();
+  await expect(modelRange).toHaveText("3 models · temperature range");
 });
 
 test("GPS errors and location help use the selected language", async ({

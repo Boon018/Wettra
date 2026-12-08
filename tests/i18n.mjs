@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import de from "../src/ui/messages.de.js";
 import en from "../src/ui/messages.en.js";
 import { settings } from "../src/app/state.js";
-import { fmt, time } from "../src/ui/format.js";
+import { direction, fmt, time } from "../src/ui/format.js";
 import { currentLanguage, t } from "../src/ui/i18n.js";
 
 assert.deepEqual(
@@ -17,6 +17,11 @@ for (const [key, message] of Object.entries(de)) {
 
 settings.language = "de";
 assert.equal(currentLanguage(), "de");
+assert.deepEqual([0, 45, 90, 135, 180, 225, 270, 315, 360].map(direction),
+  ["N", "NO", "O", "SO", "S", "SW", "W", "NW", "N"]);
+assert.equal(direction(null), "—");
+assert.equal(t("weather.modelRange.one", { count: 1 }), "1 Modell · Temperaturspanne");
+assert.equal(t("weather.modelRange.other", { count: 3 }), "3 Modelle · Temperaturspanne");
 assert.equal(t("nav.weather"), "Wetter");
 assert.equal(t("legacy:Weather"), "Wetter");
 assert.equal(t("Hour"), "Stunde");
@@ -38,6 +43,11 @@ const germanDate = time(Date.UTC(2026, 10, 25) / 1000, {
 
 settings.language = "en";
 assert.equal(currentLanguage(), "en");
+assert.deepEqual([0, 45, 90, 135, 180, 225, 270, 315, 360].map(direction),
+  ["N", "NE", "E", "SE", "S", "SW", "W", "NW", "N"]);
+assert.equal(direction(null), "—");
+assert.equal(t("weather.modelRange.one", { count: 1 }), "1 model · temperature range");
+assert.equal(t("weather.modelRange.other", { count: 3 }), "3 models · temperature range");
 assert.equal(t("nav.weather"), "Weather");
 assert.equal(t("legacy:Weather"), "Weather");
 assert.equal(t("Hour"), "Hour");

@@ -1,4 +1,5 @@
 import { settings, state } from "../app/state.js";
+import { t } from "./i18n.js";
 export { condition, forecastCondition } from "../weather/conditionLabel.js";
 export const $ = (id) => document.getElementById(id);
 export const finite = (v) => typeof v === "number" && Number.isFinite(v);
@@ -43,10 +44,11 @@ export const rain = (v) =>
   fmt(unit(v, "precipitation"), settings.precipitation === "inch" ? 2 : 1) +
   " " +
   settings.precipitation;
-export const direction = (v) =>
-  finite(v)
-    ? ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(v / 45) % 8]
-    : "—";
+const compassPoints = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+export function direction(degrees) {
+  if (!finite(degrees) || degrees < 0 || degrees > 360) return "—";
+  return t("wind.direction." + compassPoints[Math.round(degrees / 45) % 8]);
+}
 export function time(t, opts = { hour: "2-digit", minute: "2-digit" }) {
   return finite(t)
     ? new Intl.DateTimeFormat(locale(), {

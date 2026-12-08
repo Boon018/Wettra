@@ -1,4 +1,5 @@
 import { state, settings } from "../app/state.js";
+import { t } from "./i18n.js";
 import { locationControls } from "./locationsView.js";
 import { empty, upcoming, hourstrip, metric } from "./components.js";
 import { daily } from "../weather/consensus.js";
@@ -125,14 +126,19 @@ export function weatherView() {
     metric("Sunrise", time(data.astro?.sunrise?.[ai])) +
     metric("Sunset", time(data.astro?.sunset?.[ai])) +
     metric(
-      "Model spread",
+      t("weather.modelSpread"),
       finite(h.tempSpread)
         ? fmt(
             h.tempSpread * (settings.temperature === "fahrenheit" ? 1.8 : 1),
             1,
           ) + "°"
         : "—",
-      h.contributors + " models · temperature range",
+      finite(h.contributors)
+        ? t(h.contributors === 1 ? "weather.modelRange.one" : "weather.modelRange.other", {
+            count: fmt(h.contributors),
+          })
+        : "",
+      "model-spread",
     ) +
     '</div></section><p class="footnote">Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · DWD / ECMWF / NOAA · CC BY 4.0. All times: ' +
     esc(data.timezone) +
