@@ -1,3 +1,4 @@
+import { nowcastCard } from "./nowcastView.js";
 import { state, settings } from "../app/state.js";
 import { t } from "./i18n.js";
 import { locationControls } from "./locationsView.js";
@@ -23,6 +24,7 @@ export function weatherView() {
     return (
       locationControls() +
       empty() +
+      nowcastCard() +
       '<section class="card radar-entry"><h2>Weather radar</h2>' +
       radarContent() +
       "</section>"
@@ -57,6 +59,7 @@ export function weatherView() {
     '</div></section><section class="card"><div class="sectionhead"><h2>Next 24 hours</h2><button data-view="hourly">Details</button></div>' +
     hourstrip(rs.slice(0, 24)) +
     "<small>Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. Ordinary rain icons are replaced by sky conditions when precipitation is below 0.05 mm and chance below 40%.</small></section>" +
+    nowcastCard() +
     warningsCard() +
     '<section class="card radar-entry"><div class="sectionhead"><h2>Weather radar</h2></div>' +
     radarContent() +

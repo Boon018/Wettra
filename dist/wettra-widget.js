@@ -78,16 +78,24 @@ var MODELS = [
     horizon: 384
   }
 ];
+var CLAEF = {
+  id: "geosphere_claef_austria",
+  name: "GeoSphere C-LAEF",
+  detail: "geosphere.claefDetail",
+  horizon: 60,
+  comparisonOnly: true
+};
 function forecastParams(l, model, days = 16) {
   const p = {
     latitude: l.latitude,
     longitude: l.longitude,
     timezone: "auto",
     timeformat: "unixtime",
-    forecast_days: days,
+    forecast_days: model === CLAEF.id ? Math.min(days, 3) : days,
     models: model,
     hourly: (model === "best_match" ? [...CORE, ...EXTRA] : CORE).join(",")
   };
+  if (model === CLAEF.id) p.forecast_hours = CLAEF.horizon;
   if (model === "best_match") {
     p.current = [
       "temperature_2m",

@@ -1,12 +1,18 @@
 import { json } from "./http.js";
 import { austrianPostcodeSearch } from "./geocoding.js";
-import { forecastParams } from "./forecastSpec.js";
+import { forecastParams, CLAEF } from "./forecastSpec.js";
 import { settings } from "../app/state.js";
 export { CORE, EXTRA, MODELS } from "./forecastSpec.js";
 export const Provider = {
   async forecast(l, model) {
     const p = forecastParams(l, model);
-    return json("https://api.open-meteo.com/v1/forecast", p);
+    const raw = await json("https://api.open-meteo.com/v1/forecast", p);
+    if (model === CLAEF.id &&
+        (!Number.isFinite(raw.latitude) || !Number.isFinite(raw.longitude) ||
+         Math.abs(raw.latitude - l.latitude) > 0.15 ||
+         Math.abs(raw.longitude - l.longitude) > 0.2))
+      throw Error("Regional forecast outside coverage");
+    return raw;
   },
   async search(q) {
     const local = austrianPostcodeSearch(q);

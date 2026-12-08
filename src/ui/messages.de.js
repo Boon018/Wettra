@@ -1,5 +1,18 @@
 // Stable message keys for the German interface.
 export default {
+  "geosphere.claefDetail": "Alpenraum · 1-km-Raster · bis 60 Stunden · Aktualisierung alle 3 Stunden",
+  "geosphere.comparison": "Vergleichsmodell",
+  "geosphere.unavailable": "Derzeit nicht verfügbar",
+  "geosphere.shadow": "Wird im Prognosejournal mitgeführt. Die Konsensgewichtung wird erst nach Auswertung angepasst.",
+  "nowcast.title": "Niederschlag in den nächsten Stunden",
+  "nowcast.description": "Kurzfristprognose in 15-Minuten-Schritten, bis drei Stunden ab Ausgabe.",
+  "nowcast.issued": "Ausgabe {time}",
+  "nowcast.loading": "Kurzfristprognose wird aktualisiert …",
+  "nowcast.unavailable": "Aktuell keine gültigen Kurzfristdaten verfügbar.",
+  "nowcast.stale": "Gespeicherte Prognose – möglicherweise veraltet.",
+  "nowcast.ready": "Niederschlagsmenge je Zeitabschnitt",
+  "nowcast.interval": "Die Werte enthalten Regen und Schnee als Wasseräquivalent. Lücken werden als — angezeigt.",
+
   "legacy:Main navigation": "Hauptnavigation",
   "legacy:Weather": "Wetter",
   "legacy:Hourly": "Stündlich",

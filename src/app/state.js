@@ -47,4 +47,5 @@ export const state = {
   chartVar: "temperature_2m",
   chartHours: 48,
   warnings: null,
+  nowcast: null,
 };

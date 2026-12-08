@@ -12,7 +12,7 @@
       name="description"
       content="Privates, lokales Wetter für Österreich. Prognosen, Modellvergleiche und Wetterrückblick."
     />
-    <meta name="wettra-version" content="1.6.1" />
+    <meta name="wettra-version" content="1.6.2" />
     <title>Wettra</title>
     <style>
       :root {
@@ -698,12 +698,12 @@ label {
 #locationHelp details { margin: 16px 0; }
 
     </style>
-  <meta name="wettra-build" content="ef96e265b0d4"></head>
+  <meta name="wettra-build" content="352454040f0a"></head>
   <body data-theme="auto">
     <header>
       <div>
         <div class="brand">
-          Wettra <span class="small">v1.6.1</span>
+          Wettra <span class="small">v1.6.2</span>
         </div>
         <h1 id="locationTitle">Graz</h1>
       </div>
@@ -908,11 +908,106 @@ label {
     search: [],
     chartVar: "temperature_2m",
     chartHours: 48,
-    warnings: null
+    warnings: null,
+    nowcast: null
   };
+
+  // src/api/forecastSpec.js
+  var CORE = [
+    "temperature_2m",
+    "precipitation",
+    "wind_speed_10m",
+    "wind_gusts_10m",
+    "pressure_msl",
+    "cloud_cover"
+  ];
+  var EXTRA = [
+    "apparent_temperature",
+    "relative_humidity_2m",
+    "precipitation_probability",
+    "rain",
+    "snowfall",
+    "weather_code",
+    "wind_direction_10m",
+    "visibility",
+    "uv_index",
+    "is_day"
+  ];
+  var MODELS = [
+    {
+      id: "icon_seamless",
+      name: "DWD ICON",
+      detail: "D2 \u2192 EU \u2192 Global \xB7 up to 7.5 days",
+      horizon: 180
+    },
+    {
+      id: "ecmwf_ifs025",
+      name: "ECMWF IFS 0.25\xB0",
+      detail: "Global \xB7 up to 15 days",
+      horizon: 360
+    },
+    {
+      id: "gfs_seamless",
+      name: "NOAA GFS",
+      detail: "Global \xB7 up to 16 days",
+      horizon: 384
+    }
+  ];
+  var CLAEF = {
+    id: "geosphere_claef_austria",
+    name: "GeoSphere C-LAEF",
+    detail: "geosphere.claefDetail",
+    horizon: 60,
+    comparisonOnly: true
+  };
+  function regionalLocation(l) {
+    return Number.isFinite(l.latitude) && Number.isFinite(l.longitude) && l.latitude >= 45.5 && l.latitude <= 49.48 && l.longitude >= 8.1 && l.longitude <= 17.74;
+  }
+  function forecastParams(l, model2, days = 16) {
+    const p = {
+      latitude: l.latitude,
+      longitude: l.longitude,
+      timezone: "auto",
+      timeformat: "unixtime",
+      forecast_days: model2 === CLAEF.id ? Math.min(days, 3) : days,
+      models: model2,
+      hourly: (model2 === "best_match" ? [...CORE, ...EXTRA] : CORE).join(",")
+    };
+    if (model2 === CLAEF.id) p.forecast_hours = CLAEF.horizon;
+    if (model2 === "best_match") {
+      p.current = [
+        "temperature_2m",
+        "apparent_temperature",
+        "relative_humidity_2m",
+        "precipitation",
+        "rain",
+        "weather_code",
+        "cloud_cover",
+        "pressure_msl",
+        "wind_speed_10m",
+        "wind_direction_10m",
+        "wind_gusts_10m",
+        "is_day"
+      ].join(",");
+      p.daily = "sunrise,sunset,uv_index_max,weather_code";
+    }
+    return p;
+  }
 
   // src/ui/messages.en.js
   var messages_en_default = {
+    "geosphere.claefDetail": "Alpine region \xB7 1 km grid \xB7 up to 60 hours \xB7 updated every 3 hours",
+    "geosphere.comparison": "Comparison model",
+    "geosphere.unavailable": "Currently unavailable",
+    "geosphere.shadow": "Recorded in the forecast journal. Consensus weights will be adjusted after evaluation.",
+    "nowcast.title": "Precipitation in the next hours",
+    "nowcast.description": "Short-term forecast at 15-minute intervals, up to three hours from issue time.",
+    "nowcast.issued": "Issued {time}",
+    "nowcast.loading": "Updating short-term forecast\u2026",
+    "nowcast.unavailable": "No valid short-term data currently available.",
+    "nowcast.stale": "Saved forecast \u2013 may be outdated.",
+    "nowcast.ready": "Precipitation amount per interval",
+    "nowcast.interval": "Values include rain and snow as water equivalent. Gaps are shown as \u2014.",
     "legacy:Main navigation": "Main navigation",
     "legacy:Weather": "Weather",
     "legacy:Hourly": "Hourly",
@@ -1272,6 +1367,18 @@ label {
 
   // src/ui/messages.de.js
   var messages_de_default = {
+    "geosphere.claefDetail": "Alpenraum \xB7 1-km-Raster \xB7 bis 60 Stunden \xB7 Aktualisierung alle 3 Stunden",
+    "geosphere.comparison": "Vergleichsmodell",
+    "geosphere.unavailable": "Derzeit nicht verf\xFCgbar",
+    "geosphere.shadow": "Wird im Prognosejournal mitgef\xFChrt. Die Konsensgewichtung wird erst nach Auswertung angepasst.",
+    "nowcast.title": "Niederschlag in den n\xE4chsten Stunden",
+    "nowcast.description": "Kurzfristprognose in 15-Minuten-Schritten, bis drei Stunden ab Ausgabe.",
+    "nowcast.issued": "Ausgabe {time}",
+    "nowcast.loading": "Kurzfristprognose wird aktualisiert \u2026",
+    "nowcast.unavailable": "Aktuell keine g\xFCltigen Kurzfristdaten verf\xFCgbar.",
+    "nowcast.stale": "Gespeicherte Prognose \u2013 m\xF6glicherweise veraltet.",
+    "nowcast.ready": "Niederschlagsmenge je Zeitabschnitt",
+    "nowcast.interval": "Die Werte enthalten Regen und Schnee als Wasser\xE4quivalent. L\xFCcken werden als \u2014 angezeigt.",
     "legacy:Main navigation": "Hauptnavigation",
     "legacy:Weather": "Wetter",
     "legacy:Hourly": "St\xFCndlich",
@@ -1811,198 +1918,70 @@ label {
     }).format(new Date(t2 * 1e3));
   }
 
-  // src/ui/locationsView.js
-  function locationControls() {
-    const fav = Store.get("favorites", []);
-    return '<section class="card location-controls"><form id="searchForm"><input id="searchInput" placeholder="Town, postcode or lat, lon" minlength="2" required aria-label="Location search" autocomplete="off"><button type="submit">Find</button></form><div id="searchMessage" role="status"></div><div id="searchResults">' + searchResults() + '</div><div class="actions"><select id="savedLocation" aria-label="Saved locations" style="flex:1;min-width:0"><option value="">Saved places' + (fav.length ? "" : " \xB7 none yet") + "</option>" + fav.map((l, i) => '<option value="' + i + '">' + esc(l.name) + "</option>").join("") + '</select><button data-action="favorite">Save place</button></div><p class="footnote" id="locationMessage" role="status">' + esc(
-      state.gpsMessage || (location.protocol === "file:" ? "Local file: if GPS is unavailable, search above or choose a saved place." : "")
-    ) + '</p><button data-action="locationHelp">Location help</button></section>';
-  }
-  function locationsView() {
-    const fav = Store.get("favorites", []);
-    return '<h2 class="headline">Your places</h2><section class="card"><button data-action="gps" style="width:100%">\u2316 Use my current location</button><form id="searchForm"><input id="searchInput" placeholder="Town, city or postcode" minlength="2" required autocomplete="off" aria-label="Search locations"><button>Search</button></form><div id="searchMessage" role="status"></div><div id="searchResults">' + searchResults() + '</div><p id="locationMessage" role="status" class="footnote">' + esc(state.gpsMessage || "") + '</p><button data-action="locationHelp">Location help</button><p class="footnote">Location is requested only when you tap the button. Coordinates are sent to weather providers to retrieve your weather.</p></section><section class="card"><div class="sectionhead"><h2>Saved locations</h2><button data-action="favorite">Save current</button></div>' + (fav.length ? fav.map(
-      (l, i) => '<div class="locationrow"><button class="selectloc" data-fav="' + i + '">' + esc(l.name) + "<br><small>" + esc(l.country || "") + '</small></button><button data-delete="' + i + '" aria-label="Delete ' + esc(l.name) + '">\xD7</button></div>'
-    ).join("") : '<p class="muted">Save places to switch between them quickly.</p>') + '</section><section class="card"><h3>Quick start \xB7 Austria</h3>' + [
-      { ...DEFAULT },
-      { name: "Vienna", latitude: 48.2082, longitude: 16.3738 }
-    ].map(
-      (l, i) => '<button data-quick="' + i + '" style="margin:8px 8px 0 0">' + l.name + "</button>"
-    ).join("") + "</section>";
-  }
-  function searchResults() {
-    return (state.search.some((l) => l.postcode) ? '<p class="footnote">Approximate locality coordinates \xB7 Austrian postcodes: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> \xB7 CC BY 4.0</p>' : "") + state.search.map(
-      (l, i) => '<button class="selectloc" style="width:100%;text-align:left;margin-top:8px" data-search="' + i + '">' + esc(l.name) + "<br><small>" + esc([l.admin1, l.country].filter(Boolean).join(", ")) + "</small></button>"
-    ).join("");
-  }
-
-  // src/ui/components.js
-  function metric(label, value, detail = "", id = "") {
-    return '<div class="metric"' + (id ? ' data-metric="' + esc(id) + '"' : "") + '><div class="label">' + esc(label) + '</div><div class="value">' + esc(value) + "</div>" + (detail ? "<small>" + esc(detail) + "</small>" : "") + "</div>";
-  }
-  function upcoming() {
-    return (state.data?.rows || []).filter(
-      (r) => r.time >= Math.floor(Date.now() / 36e5) * 3600
-    );
-  }
-  function hourstrip(rows2) {
-    return '<div class="hourstrip">' + rows2.map(
-      (r) => '<div class="hour"><small>' + esc(time(r.time)) + '</small><span class="wi">' + forecastCondition(r)[0] + "</span><strong>" + temp(r.temperature_2m) + '</strong><small class="blue" title="Total precipitation in the hour ending at this time">' + rain(r.precipitation) + '/h</small><small style="display:block">' + (finite2(r.precipitation_probability) ? fmt(r.precipitation_probability) + "% chance" : "Chance \u2014") + "</small></div>"
-    ).join("") + "</div>";
-  }
-  function empty() {
-    return '<section class="card empty"><div class="wi">\u{1F324}\uFE0F</div><h2>Your weather, here</h2><p class="muted">' + (state.busy ? "Fetching your forecast\u2026" : "Choose a location or refresh to load weather.") + '</p><button data-view="locations" style="margin-top:20px">Choose a location</button></section>';
-  }
-  function sumComplete(rows2, k) {
-    return rows2.length && rows2.every((r) => finite2(r[k])) ? rows2.reduce((s, r) => s + r[k], 0) : null;
-  }
-
-  // src/api/forecastSpec.js
-  var CORE = [
-    "temperature_2m",
-    "precipitation",
-    "wind_speed_10m",
-    "wind_gusts_10m",
-    "pressure_msl",
-    "cloud_cover"
-  ];
-  var EXTRA = [
-    "apparent_temperature",
-    "relative_humidity_2m",
-    "precipitation_probability",
-    "rain",
-    "snowfall",
-    "weather_code",
-    "wind_direction_10m",
-    "visibility",
-    "uv_index",
-    "is_day"
-  ];
-  var MODELS = [
-    {
-      id: "icon_seamless",
-      name: "DWD ICON",
-      detail: "D2 \u2192 EU \u2192 Global \xB7 up to 7.5 days",
-      horizon: 180
-    },
-    {
-      id: "ecmwf_ifs025",
-      name: "ECMWF IFS 0.25\xB0",
-      detail: "Global \xB7 up to 15 days",
-      horizon: 360
-    },
-    {
-      id: "gfs_seamless",
-      name: "NOAA GFS",
-      detail: "Global \xB7 up to 16 days",
-      horizon: 384
-    }
-  ];
-  function forecastParams(l, model2, days = 16) {
-    const p = {
-      latitude: l.latitude,
-      longitude: l.longitude,
-      timezone: "auto",
-      timeformat: "unixtime",
-      forecast_days: days,
-      models: model2,
-      hourly: (model2 === "best_match" ? [...CORE, ...EXTRA] : CORE).join(",")
-    };
-    if (model2 === "best_match") {
-      p.current = [
-        "temperature_2m",
-        "apparent_temperature",
-        "relative_humidity_2m",
-        "precipitation",
-        "rain",
-        "weather_code",
-        "cloud_cover",
-        "pressure_msl",
-        "wind_speed_10m",
-        "wind_direction_10m",
-        "wind_gusts_10m",
-        "is_day"
-      ].join(",");
-      p.daily = "sunrise,sunset,uv_index_max,weather_code";
-    }
-    return p;
-  }
-
-  // src/weather/core.js
+  // src/weather/nowcast.js
   var finite3 = Number.isFinite;
-  function weightedMedian(a) {
-    if (!a.length) return null;
-    const sorted = [...a].sort((a2, b) => a2.v - b.v), half = sorted.reduce((s2, a2) => s2 + a2.w, 0) / 2;
-    let s = 0;
-    for (const a2 of sorted) {
-      s += a2.w;
-      if (s >= half) return a2.v;
-    }
-    return sorted.at(-1).v;
+  var NOWCAST_INTERVAL = 15 * 60;
+  function nearGridPoint(coordinates, location2) {
+    return Array.isArray(coordinates) && finite3(coordinates[0]) && finite3(coordinates[1]) && Math.abs(coordinates[1] - location2.latitude) <= 0.03 && Math.abs(coordinates[0] - location2.longitude) <= 0.04;
   }
-  function weight(id, lead) {
-    return id === "icon_seamless" ? lead < 48 ? 0.5 : lead < 120 ? 0.4 : 0.25 : id === "ecmwf_ifs025" ? lead < 48 ? 0.3 : 0.45 : lead < 48 ? 0.2 : 0.3;
+  function normalizeNowcast(raw, location2, now = Date.now()) {
+    const referenceTime = Date.parse(raw?.reference_time) / 1e3;
+    const feature = raw?.features?.[0];
+    const parameter = feature?.properties?.parameters?.rr;
+    if (!finite3(referenceTime) || referenceTime > now / 1e3 + 300 || !nearGridPoint(feature?.geometry?.coordinates, location2) || !["kg m-2", "mm"].includes(parameter?.unit) || !Array.isArray(raw?.timestamps) || !Array.isArray(parameter?.data) || raw.timestamps.length !== parameter.data.length)
+      throw Error("Invalid INCA response");
+    const values = /* @__PURE__ */ new Map();
+    raw.timestamps.forEach((timestamp, index) => {
+      const time2 = Date.parse(timestamp) / 1e3;
+      if (!finite3(time2) || time2 < referenceTime || time2 > referenceTime + 3 * 3600 || (time2 - referenceTime) % NOWCAST_INTERVAL !== 0 || values.has(time2))
+        throw Error("Invalid INCA timestamp");
+      const value = parameter.data[index];
+      values.set(time2, finite3(value) && value >= 0 ? value : null);
+    });
+    const rows2 = Array.from({ length: 12 }, (_, i) => {
+      const time2 = referenceTime + (i + 1) * NOWCAST_INTERVAL;
+      return { time: time2, precipitation: values.get(time2) ?? null };
+    });
+    if (!rows2.some((row) => finite3(row.precipitation)))
+      throw Error("INCA forecast unavailable");
+    return { location: location2, savedAt: now, referenceTime, rows: rows2 };
   }
-  function consensus(base, models, now = Date.now() / 1e3) {
-    const maps = models.map((m) => ({
-      ...m,
-      map: new Map(m.rows.map((r) => [r.time, r]))
-    }));
-    const times = base?.rows?.map((r) => r.time) || [...new Set(models.flatMap((m) => m.rows.map((r) => r.time)))].sort(
-      (a, b) => a - b
-    );
-    const bm = new Map((base?.rows || []).map((r) => [r.time, r]));
-    return times.map((t2) => {
-      const out = {
-        ...bm.get(t2) || {},
-        time: t2,
-        contributors: 0,
-        tempSpread: null
-      };
-      for (const k of CORE) {
-        const a = maps.map((m) => ({
-          v: m.map.get(t2)?.[k],
-          w: weight(m.id, (t2 - now) / 3600)
-        })).filter((x) => finite3(x.v));
-        if (a.length) {
-          out[k] = ["precipitation", "wind_gusts_10m"].includes(k) ? weightedMedian(a) : a.reduce((s, x) => s + x.v * x.w, 0) / a.reduce((s, x) => s + x.w, 0);
-          if (k === "temperature_2m") {
-            out.contributors = a.length;
-            out.tempSpread = Math.max(...a.map((x) => x.v)) - Math.min(...a.map((x) => x.v));
-          }
-        } else if (!finite3(out[k])) out[k] = null;
-      }
-      return out;
-    }).filter((r) => finite3(r.temperature_2m));
+  function validNowcast(data, location2, now = Date.now()) {
+    return !!(data && data.location && data.location.latitude === location2.latitude && data.location.longitude === location2.longitude && finite3(data.savedAt) && data.savedAt <= now + 6e4 && finite3(data.referenceTime) && data.referenceTime <= now / 1e3 + 300 && Array.isArray(data.rows) && data.rows.length > 0 && data.rows.length <= 12 && data.rows.every(
+      (row, i) => row && row.time === data.referenceTime + (i + 1) * NOWCAST_INTERVAL && (row.precipitation === null || finite3(row.precipitation) && row.precipitation >= 0)
+    ));
+  }
+  function visibleNowcastRows(data, now = Date.now()) {
+    return data.rows.filter((row) => row.time > now / 1e3);
   }
 
-  // src/weather/consensus.js
-  function daily(rows2) {
-    const groups = /* @__PURE__ */ new Map();
-    for (const r of rows2) {
-      const k = dateKey(r.time);
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(r);
-    }
-    return [...groups].map(([date, rs]) => {
-      const vals = (k) => rs.map((r) => r[k]).filter(finite2), max = (k) => vals(k).length ? Math.max(...vals(k)) : null;
-      const ts = vals("temperature_2m"), ps = vals("precipitation");
-      return {
-        date,
-        rows: rs,
-        time: rs[0].time,
-        // A day may contain forecast rows while every temperature value is
-        // missing. Keep that state explicit instead of leaking +/-Infinity to
-        // the UI and Scriptable consumers.
-        low: ts.length ? Math.min(...ts) : null,
-        high: ts.length ? Math.max(...ts) : null,
-        precip: ps.length === rs.length ? ps.reduce((a, b) => a + b, 0) : null,
-        prob: max("precipitation_probability"),
-        wind: max("wind_speed_10m"),
-        gust: max("wind_gusts_10m"),
-        code: max("weather_code"),
-        complete: rs.length >= 23
-      };
-    });
+  // src/ui/nowcastView.js
+  function content() {
+    const entry = state.nowcast;
+    const data = entry?.location && key(entry.location) === key(state.location) && validNowcast(entry.data, state.location) ? entry.data : null;
+    const rows2 = data ? visibleNowcastRows(data) : [];
+    const stale = data && (Date.now() / 1e3 - data.referenceTime > 30 * 60 || entry.failed || !navigator.onLine);
+    return '<div class="sectionhead"><h2>' + t("nowcast.title") + '</h2><span class="tag">INCA</span></div><p class="muted">' + t("nowcast.description") + "</p>" + (data ? '<p class="footnote">' + esc(
+      t("nowcast.issued", {
+        time: time(data.referenceTime, {
+          day: "2-digit",
+          month: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      })
+    ) + "</p>" : "") + '<p role="status">' + t(
+      entry?.busy ? "nowcast.loading" : !rows2.some((row) => Number.isFinite(row.precipitation)) ? "nowcast.unavailable" : stale ? "nowcast.stale" : "nowcast.ready"
+    ) + "</p>" + (rows2.length ? '<div class="hourstrip" data-nowcast-rows>' + rows2.map(
+      (row) => '<div class="hour"><small>' + esc(time(row.time - NOWCAST_INTERVAL)) + "\u2013" + esc(time(row.time)) + '</small><strong class="blue">' + esc(rain(row.precipitation)) + "</strong></div>"
+    ).join("") + "</div>" : "") + '<p class="footnote">' + t("nowcast.interval") + ' <a href="https://data.hub.geosphere.at/dataset/nowcast-v1-15min-1km" target="_blank" rel="noreferrer">GeoSphere Austria \xB7 CC BY 4.0</a></p>';
+  }
+  function nowcastCard() {
+    return regionalLocation(state.location) ? '<section class="card" id="nowcastCard">' + content() + "</section>" : "";
+  }
+  function updateNowcastCard() {
+    const target = document.getElementById("nowcastCard");
+    if (target && regionalLocation(state.location)) target.innerHTML = content();
   }
 
   // src/api/http.js
@@ -2070,6 +2049,182 @@ label {
       (a, b) => (Store.get(b)?.savedAt || 0) - (Store.get(a)?.savedAt || 0)
     );
     keys.slice(limit).forEach((k) => Store.remove(k));
+  }
+
+  // src/api/nowcast.js
+  async function loadNowcast(location2, force = false) {
+    const cacheKey = "nowcast:" + key(location2);
+    const cached2 = Store.get(cacheKey);
+    const data = validNowcast(cached2, location2) ? cached2 : null;
+    const previous = state.nowcast;
+    const sameLocation = previous?.location?.latitude === location2.latitude && previous?.location?.longitude === location2.longitude;
+    state.nowcast = {
+      location: location2,
+      data,
+      busy: false,
+      failed: sameLocation && previous.failed
+    };
+    if (!regionalLocation(location2) || !navigator.onLine) {
+      updateNowcastCard();
+      return;
+    }
+    if (sameLocation && (previous.busy || !force && Date.now() - previous.attemptedAt < 5 * 6e4)) {
+      state.nowcast = previous;
+      updateNowcastCard();
+      return;
+    }
+    if (!force && !state.nowcast.failed && data && Date.now() - data.savedAt < 15 * 6e4 && Date.now() / 1e3 - data.referenceTime < 30 * 60 && visibleNowcastRows(data).length) {
+      updateNowcastCard();
+      return;
+    }
+    const entry = state.nowcast;
+    entry.busy = true;
+    entry.attemptedAt = Date.now();
+    updateNowcastCard();
+    try {
+      const raw = await json(
+        "https://dataset.api.hub.geosphere.at/v1/timeseries/forecast/nowcast-v1-15min-1km",
+        {
+          parameters: "rr",
+          lat_lon: location2.latitude + "," + location2.longitude
+        }
+      );
+      const result = normalizeNowcast(raw, location2);
+      if (data && result.referenceTime < data.referenceTime)
+        throw Error("Older INCA run received");
+      if (state.nowcast !== entry) return;
+      entry.data = result;
+      Store.set(cacheKey, result);
+      prune("nowcast:", 8);
+    } catch {
+      if (state.nowcast === entry) entry.failed = true;
+    } finally {
+      entry.busy = false;
+      if (state.nowcast === entry) updateNowcastCard();
+    }
+  }
+
+  // src/ui/locationsView.js
+  function locationControls() {
+    const fav = Store.get("favorites", []);
+    return '<section class="card location-controls"><form id="searchForm"><input id="searchInput" placeholder="Town, postcode or lat, lon" minlength="2" required aria-label="Location search" autocomplete="off"><button type="submit">Find</button></form><div id="searchMessage" role="status"></div><div id="searchResults">' + searchResults() + '</div><div class="actions"><select id="savedLocation" aria-label="Saved locations" style="flex:1;min-width:0"><option value="">Saved places' + (fav.length ? "" : " \xB7 none yet") + "</option>" + fav.map((l, i) => '<option value="' + i + '">' + esc(l.name) + "</option>").join("") + '</select><button data-action="favorite">Save place</button></div><p class="footnote" id="locationMessage" role="status">' + esc(
+      state.gpsMessage || (location.protocol === "file:" ? "Local file: if GPS is unavailable, search above or choose a saved place." : "")
+    ) + '</p><button data-action="locationHelp">Location help</button></section>';
+  }
+  function locationsView() {
+    const fav = Store.get("favorites", []);
+    return '<h2 class="headline">Your places</h2><section class="card"><button data-action="gps" style="width:100%">\u2316 Use my current location</button><form id="searchForm"><input id="searchInput" placeholder="Town, city or postcode" minlength="2" required autocomplete="off" aria-label="Search locations"><button>Search</button></form><div id="searchMessage" role="status"></div><div id="searchResults">' + searchResults() + '</div><p id="locationMessage" role="status" class="footnote">' + esc(state.gpsMessage || "") + '</p><button data-action="locationHelp">Location help</button><p class="footnote">Location is requested only when you tap the button. Coordinates are sent to weather providers to retrieve your weather.</p></section><section class="card"><div class="sectionhead"><h2>Saved locations</h2><button data-action="favorite">Save current</button></div>' + (fav.length ? fav.map(
+      (l, i) => '<div class="locationrow"><button class="selectloc" data-fav="' + i + '">' + esc(l.name) + "<br><small>" + esc(l.country || "") + '</small></button><button data-delete="' + i + '" aria-label="Delete ' + esc(l.name) + '">\xD7</button></div>'
+    ).join("") : '<p class="muted">Save places to switch between them quickly.</p>') + '</section><section class="card"><h3>Quick start \xB7 Austria</h3>' + [
+      { ...DEFAULT },
+      { name: "Vienna", latitude: 48.2082, longitude: 16.3738 }
+    ].map(
+      (l, i) => '<button data-quick="' + i + '" style="margin:8px 8px 0 0">' + l.name + "</button>"
+    ).join("") + "</section>";
+  }
+  function searchResults() {
+    return (state.search.some((l) => l.postcode) ? '<p class="footnote">Approximate locality coordinates \xB7 Austrian postcodes: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> \xB7 CC BY 4.0</p>' : "") + state.search.map(
+      (l, i) => '<button class="selectloc" style="width:100%;text-align:left;margin-top:8px" data-search="' + i + '">' + esc(l.name) + "<br><small>" + esc([l.admin1, l.country].filter(Boolean).join(", ")) + "</small></button>"
+    ).join("");
+  }
+
+  // src/ui/components.js
+  function metric(label, value, detail = "", id = "") {
+    return '<div class="metric"' + (id ? ' data-metric="' + esc(id) + '"' : "") + '><div class="label">' + esc(label) + '</div><div class="value">' + esc(value) + "</div>" + (detail ? "<small>" + esc(detail) + "</small>" : "") + "</div>";
+  }
+  function upcoming() {
+    return (state.data?.rows || []).filter(
+      (r) => r.time >= Math.floor(Date.now() / 36e5) * 3600
+    );
+  }
+  function hourstrip(rows2) {
+    return '<div class="hourstrip">' + rows2.map(
+      (r) => '<div class="hour"><small>' + esc(time(r.time)) + '</small><span class="wi">' + forecastCondition(r)[0] + "</span><strong>" + temp(r.temperature_2m) + '</strong><small class="blue" title="Total precipitation in the hour ending at this time">' + rain(r.precipitation) + '/h</small><small style="display:block">' + (finite2(r.precipitation_probability) ? fmt(r.precipitation_probability) + "% chance" : "Chance \u2014") + "</small></div>"
+    ).join("") + "</div>";
+  }
+  function empty() {
+    return '<section class="card empty"><div class="wi">\u{1F324}\uFE0F</div><h2>Your weather, here</h2><p class="muted">' + (state.busy ? "Fetching your forecast\u2026" : "Choose a location or refresh to load weather.") + '</p><button data-view="locations" style="margin-top:20px">Choose a location</button></section>';
+  }
+  function sumComplete(rows2, k) {
+    return rows2.length && rows2.every((r) => finite2(r[k])) ? rows2.reduce((s, r) => s + r[k], 0) : null;
+  }
+
+  // src/weather/core.js
+  var finite4 = Number.isFinite;
+  function weightedMedian(a) {
+    if (!a.length) return null;
+    const sorted = [...a].sort((a2, b) => a2.v - b.v), half = sorted.reduce((s2, a2) => s2 + a2.w, 0) / 2;
+    let s = 0;
+    for (const a2 of sorted) {
+      s += a2.w;
+      if (s >= half) return a2.v;
+    }
+    return sorted.at(-1).v;
+  }
+  function weight(id, lead) {
+    return id === "icon_seamless" ? lead < 48 ? 0.5 : lead < 120 ? 0.4 : 0.25 : id === "ecmwf_ifs025" ? lead < 48 ? 0.3 : 0.45 : lead < 48 ? 0.2 : 0.3;
+  }
+  function consensus(base, models, now = Date.now() / 1e3) {
+    const maps = models.map((m) => ({
+      ...m,
+      map: new Map(m.rows.map((r) => [r.time, r]))
+    }));
+    const times = base?.rows?.map((r) => r.time) || [...new Set(models.flatMap((m) => m.rows.map((r) => r.time)))].sort(
+      (a, b) => a - b
+    );
+    const bm = new Map((base?.rows || []).map((r) => [r.time, r]));
+    return times.map((t2) => {
+      const out = {
+        ...bm.get(t2) || {},
+        time: t2,
+        contributors: 0,
+        tempSpread: null
+      };
+      for (const k of CORE) {
+        const a = maps.map((m) => ({
+          v: m.map.get(t2)?.[k],
+          w: weight(m.id, (t2 - now) / 3600)
+        })).filter((x) => finite4(x.v));
+        if (a.length) {
+          out[k] = ["precipitation", "wind_gusts_10m"].includes(k) ? weightedMedian(a) : a.reduce((s, x) => s + x.v * x.w, 0) / a.reduce((s, x) => s + x.w, 0);
+          if (k === "temperature_2m") {
+            out.contributors = a.length;
+            out.tempSpread = Math.max(...a.map((x) => x.v)) - Math.min(...a.map((x) => x.v));
+          }
+        } else if (!finite4(out[k])) out[k] = null;
+      }
+      return out;
+    }).filter((r) => finite4(r.temperature_2m));
+  }
+
+  // src/weather/consensus.js
+  function daily(rows2) {
+    const groups = /* @__PURE__ */ new Map();
+    for (const r of rows2) {
+      const k = dateKey(r.time);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
+    }
+    return [...groups].map(([date, rs]) => {
+      const vals = (k) => rs.map((r) => r[k]).filter(finite2), max = (k) => vals(k).length ? Math.max(...vals(k)) : null;
+      const ts = vals("temperature_2m"), ps = vals("precipitation");
+      return {
+        date,
+        rows: rs,
+        time: rs[0].time,
+        // A day may contain forecast rows while every temperature value is
+        // missing. Keep that state explicit instead of leaking +/-Infinity to
+        // the UI and Scriptable consumers.
+        low: ts.length ? Math.min(...ts) : null,
+        high: ts.length ? Math.max(...ts) : null,
+        precip: ps.length === rs.length ? ps.reduce((a, b) => a + b, 0) : null,
+        prob: max("precipitation_probability"),
+        wind: max("wind_speed_10m"),
+        gust: max("wind_gusts_10m"),
+        code: max("weather_code"),
+        complete: rs.length >= 23
+      };
+    });
   }
 
   // src/api/geoSphere.js
@@ -2658,10 +2813,10 @@ label {
   // src/ui/weatherView.js
   function weatherView() {
     if (!state.data)
-      return locationControls() + empty() + '<section class="card radar-entry"><h2>Weather radar</h2>' + radarContent() + "</section>";
+      return locationControls() + empty() + nowcastCard() + '<section class="card radar-entry"><h2>Weather radar</h2>' + radarContent() + "</section>";
     const data = state.data, rs = upcoming(), h = rs[0] || {}, c = data.current || h, days = daily(data.rows), today = days.find((d) => d.date === dateKey(Date.now() / 1e3)) || days[0], co = forecastCondition(data.current ? currentDisplayRow(c, data.rows) : c);
     const ai = data.astro?.time?.findIndex((t2) => dateKey(t2) === today?.date) ?? -1;
-    return locationControls() + '<div class="weather-columns"><div><section class="hero"><div class="condition-icon">' + co[0] + '</div><div class="temperature">' + temp(c.temperature_2m) + '</div><div class="condition">' + co[1] + '</div><p class="muted">Feels like ' + temp(c.apparent_temperature) + " \xB7 H " + temp(today?.high) + " / L " + temp(today?.low) + '</p><div class="pill">' + (data.current ? "Current model estimate \xB7 " + time(c.time) : "Hourly consensus estimate") + '</div></section><section class="card"><div class="sectionhead"><h2>Next 24 hours</h2><button data-view="hourly">Details</button></div>' + hourstrip(rs.slice(0, 24)) + "<small>Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. Ordinary rain icons are replaced by sky conditions when precipitation is below 0.05 mm and chance below 40%.</small></section>" + warningsCard() + '<section class="card radar-entry"><div class="sectionhead"><h2>Weather radar</h2></div>' + radarContent() + '</section></div><div><section class="card days"><div class="sectionhead"><h2>' + days.length + '-day outlook</h2><span class="tag">Tap a day</span></div>' + days.map(
+    return locationControls() + '<div class="weather-columns"><div><section class="hero"><div class="condition-icon">' + co[0] + '</div><div class="temperature">' + temp(c.temperature_2m) + '</div><div class="condition">' + co[1] + '</div><p class="muted">Feels like ' + temp(c.apparent_temperature) + " \xB7 H " + temp(today?.high) + " / L " + temp(today?.low) + '</p><div class="pill">' + (data.current ? "Current model estimate \xB7 " + time(c.time) : "Hourly consensus estimate") + '</div></section><section class="card"><div class="sectionhead"><h2>Next 24 hours</h2><button data-view="hourly">Details</button></div>' + hourstrip(rs.slice(0, 24)) + "<small>Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. Ordinary rain icons are replaced by sky conditions when precipitation is below 0.05 mm and chance below 40%.</small></section>" + nowcastCard() + warningsCard() + '<section class="card radar-entry"><div class="sectionhead"><h2>Weather radar</h2></div>' + radarContent() + '</section></div><div><section class="card days"><div class="sectionhead"><h2>' + days.length + '-day outlook</h2><span class="tag">Tap a day</span></div>' + days.map(
       (d, i) => '<details><summary class="dayrow"><span>' + esc(
         d.date === dateKey(Date.now() / 1e3) ? "Today" : time(d.time, { weekday: "short", day: "numeric" })
       ) + "</span><span>" + forecastCondition(dailyDisplayRow(d))[0] + '</span><div><div class="bar"></div><small class="blue">' + rain(d.precip) + '</small></div><span class="daytemp"><span class="muted">' + temp(d.low) + "</span> " + temp(d.high) + '</span></summary><div class="dayextra"><p>Rain chance ' + fmt(d.prob) + "% \xB7 Wind " + wind(d.wind) + " \xB7 Gusts " + wind(d.gust) + '</p><p class="footnote">' + (i >= 7 ? "Long-range trend: lower confidence. " : "") + (d.complete ? "" : "Partial day. ") + "Daily rain chance is the maximum hourly probability.</p>" + hourstrip(d.rows) + "</div></details>"
@@ -2878,7 +3033,10 @@ label {
   var Provider = {
     async forecast(l, model2) {
       const p = forecastParams(l, model2);
-      return json("https://api.open-meteo.com/v1/forecast", p);
+      const raw = await json("https://api.open-meteo.com/v1/forecast", p);
+      if (model2 === CLAEF.id && (!Number.isFinite(raw.latitude) || !Number.isFinite(raw.longitude) || Math.abs(raw.latitude - l.latitude) > 0.15 || Math.abs(raw.longitude - l.longitude) > 0.2))
+        throw Error("Regional forecast outside coverage");
+      return raw;
     },
     async search(q) {
       const local = austrianPostcodeSearch(q);
@@ -2905,17 +3063,17 @@ label {
   };
 
   // src/weather/normalize.js
-  var finite4 = Number.isFinite;
+  var finite5 = Number.isFinite;
   function normalize(d) {
     if (!d || !d.hourly || !Array.isArray(d.hourly.time) || !d.hourly.time.length)
       throw Error("Incomplete weather response");
-    if (!d.hourly.temperature_2m?.some(finite4))
+    if (!d.hourly.temperature_2m?.some(finite5))
       throw Error("No temperature data available");
     return d.hourly.time.map((t2, i) => {
-      if (!finite4(t2)) throw Error("Invalid weather timestamp");
+      if (!finite5(t2)) throw Error("Invalid weather timestamp");
       const row = { time: t2 };
       for (const [k, a] of Object.entries(d.hourly)) {
-        if (k !== "time") row[k] = Array.isArray(a) && finite4(a[i]) ? a[i] : null;
+        if (k !== "time") row[k] = Array.isArray(a) && finite5(a[i]) ? a[i] : null;
       }
       return row;
     });
@@ -3081,12 +3239,13 @@ label {
 
   // src/ui/modelsView.js
   function modelView() {
+    const visibleModels = [...MODELS, ...regionalLocation(state.location) ? [CLAEF] : []];
     const d = state.data, h = upcoming()[0], snaps = Store.get("snapshots:" + key(state.location), []), scores = Store.get("scores:" + key(state.location));
-    return '<h2 class="headline">Behind the forecast</h2><section class="card"><h3>Regional detail. Global perspective.</h3><p class="muted">ICON gets the most influence in the first 48 hours. ECMWF takes the lead farther out. We renormalize weights whenever a model or variable is missing.</p><p class="footnote">This is an experimental heuristic, not a proven improvement over any provider. Alpine terrain and thunderstorms can differ sharply within one model grid cell.</p></section>' + MODELS.map((m) => {
+    return '<h2 class="headline">Behind the forecast</h2><section class="card"><h3>Regional detail. Global perspective.</h3><p class="muted">ICON gets the most influence in the first 48 hours. ECMWF takes the lead farther out. We renormalize weights whenever a model or variable is missing.</p><p class="footnote">This is an experimental heuristic, not a proven improvement over any provider. Alpine terrain and thunderstorms can differ sharply within one model grid cell.</p></section>' + visibleModels.map((m) => {
       const model2 = d?.models.find((x) => x.id === m.id), r = model2?.rows.find((x) => x.time === h?.time);
-      return '<section class="card"><div class="sectionhead"><h2>' + m.name + '</h2><span class="pill">' + (model2 ? "Available" : "Unavailable") + '</span></div><p class="muted">' + m.detail + '</p><div class="grid" style="margin-top:16px">' + metric("Next hour", temp(r?.temperature_2m)) + metric("Precipitation", rain(r?.precipitation)) + metric("Wind", wind(r?.wind_speed_10m)) + '</div><p class="footnote">Retrieved ' + (d ? time(d.savedAt / 1e3) : "\u2014") + " \xB7 Only non-null hours contribute.</p></section>";
-    }).join("") + (d ? '<section class="card"><h2>Next 24 hours \xB7 temperature</h2><div class="scroll"><table><thead><tr><th>Hour</th>' + MODELS.map((m) => "<th>" + m.name + "</th>").join("") + "<th>Consensus</th></tr></thead><tbody>" + upcoming().slice(0, 24).map(
-      (r) => "<tr><td>" + time(r.time) + "</td>" + MODELS.map(
+      return '<section class="card"><div class="sectionhead"><h2>' + m.name + '</h2><span class="pill">' + (m.comparisonOnly ? t(model2 ? "geosphere.comparison" : "geosphere.unavailable") : model2 ? "Available" : "Unavailable") + '</span></div><p class="muted">' + (m.comparisonOnly ? t(m.detail) : m.detail) + '</p><div class="grid" style="margin-top:16px">' + metric("Next hour", temp(r?.temperature_2m)) + metric("Precipitation", rain(r?.precipitation)) + metric("Wind", wind(r?.wind_speed_10m)) + '</div><p class="footnote">Retrieved ' + (d ? time(d.savedAt / 1e3) : "\u2014") + (m.comparisonOnly ? " \xB7 " + t("geosphere.shadow") + "</p></section>" : " \xB7 Only non-null hours contribute.</p></section>");
+    }).join("") + (d ? '<section class="card"><h2>Next 24 hours \xB7 temperature</h2><div class="scroll"><table><thead><tr><th>Hour</th>' + visibleModels.map((m) => "<th>" + m.name + "</th>").join("") + "<th>Consensus</th></tr></thead><tbody>" + upcoming().slice(0, 24).map(
+      (r) => "<tr><td>" + time(r.time) + "</td>" + visibleModels.map(
         (m) => "<td>" + temp(
           d.models.find((x) => x.id === m.id)?.rows.find((x) => x.time === r.time)?.temperature_2m
         ) + "</td>"
@@ -3095,7 +3254,7 @@ label {
   }
 
   // src/app/version.js
-  var APP_VERSION = false ? "development" : "1.6.1";
+  var APP_VERSION = false ? "development" : "1.6.2";
 
   // src/weather/widgetConfig.js
   var WIDGET_DEFAULT = { name: "Graz", latitude: 47.0707, longitude: 15.4395, timezone: "Europe/Vienna" };
@@ -3212,7 +3371,7 @@ label {
         [180, "Every 3 hours"]
       ],
       settings.refresh
-    ) + '<div class="setting"><label>Startup location</label><p>' + esc(settings.defaultLocation?.name || "Last selected location") + '</p><div class="actions"><button data-action="default">' + esc(t("settings.useLocation", { name: state.location.name })) + '</button><button data-action="lastLocation">Use last selected</button></div></div></section><section class="card stack"><h2>On this device</h2><button data-action="cacheTest">Check local cache</button><div id="cacheReport" role="status"></div><p>Places, settings, forecasts, historical queries and model scores stay in this browser. No analytics, advertising or app account. Weather providers receive requested coordinates and your IP address; location search receives your search text.</p><p>Cache holds eight locations and 40 historical queries. Browser storage can be evicted by iOS; export your journal if it matters to you. Private Browsing is temporary.</p><div class="actions"><button data-action="export">Export local data</button><button data-action="clearCache">Clear weather cache</button><button class="danger" data-action="clear">Erase all app data</button></div><p class="footnote">GitHub Pages serves this public app. The app has no backend. Each browser keeps its own local data. Local files may have GPS or network restrictions; use the HTTPS app for the full map.</p></section><section class="card stack"><h2>Sources & attribution</h2><p><a href="https://github.com/Boon018/Wettra" target="_blank" rel="noreferrer">Complete source code</a> \xB7 <a href="./standalone.html" download>Download standalone HTML</a></p><p><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> \xB7 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Forecast providers: DWD ICON, ECMWF IFS and NOAA GFS. Historical reanalysis: Copernicus / ECMWF ERA5, via Open-Meteo. Location names: GeoNames via Open-Meteo. Austrian postcode lookup: bundled <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> postal data, CC BY 4.0 (22 October 2026); approximate locality coordinates.</p><p><a href="https://open-meteo.com/en/docs" target="_blank" rel="noreferrer">Forecast documentation</a> \xB7 <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noreferrer">History documentation</a> \xB7 <a href="https://open-meteo.com/en/terms" target="_blank" rel="noreferrer">Free non-commercial usage terms</a></p><p><a href="https://warnungen.zamg.at/" target="_blank" rel="noreferrer">GeoSphere Austria official warnings</a>. <a href="https://www.rainviewer.com/api.html" target="_blank" rel="noreferrer">RainViewer radar</a>, personal use; loaded only when requested.</p><p class="footnote">Version ' + APP_VERSION + ' \xB7 No background tracking or learning. Cached weather is available in this browser. To cache the app shell for offline reopening, <a href="./?pwa=1">enable optional offline installation</a> while online. Your browser may later evict stored files.</p></section>';
+    ) + '<div class="setting"><label>Startup location</label><p>' + esc(settings.defaultLocation?.name || "Last selected location") + '</p><div class="actions"><button data-action="default">' + esc(t("settings.useLocation", { name: state.location.name })) + '</button><button data-action="lastLocation">Use last selected</button></div></div></section><section class="card stack"><h2>On this device</h2><button data-action="cacheTest">Check local cache</button><div id="cacheReport" role="status"></div><p>Places, settings, forecasts, historical queries and model scores stay in this browser. No analytics, advertising or app account. Weather providers receive requested coordinates and your IP address; location search receives your search text.</p><p>Cache holds eight locations and 40 historical queries. Browser storage can be evicted by iOS; export your journal if it matters to you. Private Browsing is temporary.</p><div class="actions"><button data-action="export">Export local data</button><button data-action="clearCache">Clear weather cache</button><button class="danger" data-action="clear">Erase all app data</button></div><p class="footnote">GitHub Pages serves this public app. The app has no backend. Each browser keeps its own local data. Local files may have GPS or network restrictions; use the HTTPS app for the full map.</p></section><section class="card stack"><h2>Sources & attribution</h2><p><a href="https://github.com/Boon018/Wettra" target="_blank" rel="noreferrer">Complete source code</a> \xB7 <a href="./standalone.html" download>Download standalone HTML</a></p><p><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> \xB7 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Forecast providers: DWD ICON, ECMWF IFS and NOAA GFS. Historical reanalysis: Copernicus / ECMWF ERA5, via Open-Meteo. Location names: GeoNames via Open-Meteo. Austrian postcode lookup: bundled <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> postal data, CC BY 4.0 (22 October 2026); approximate locality coordinates.</p><p><a href="https://open-meteo.com/en/docs" target="_blank" rel="noreferrer">Forecast documentation</a> \xB7 <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noreferrer">History documentation</a> \xB7 <a href="https://open-meteo.com/en/terms" target="_blank" rel="noreferrer">Free non-commercial usage terms</a></p><p>GeoSphere Austria \xB7 <a href="https://open-meteo.com/en/docs/geosphere-austria-api" target="_blank" rel="noreferrer">C-LAEF / Open-Meteo</a> \xB7 <a href="https://data.hub.geosphere.at/dataset/nowcast-v1-15min-1km" target="_blank" rel="noreferrer">INCA</a> \xB7 CC BY 4.0</p><p><a href="https://warnungen.zamg.at/" target="_blank" rel="noreferrer">GeoSphere Austria official warnings</a>. <a href="https://www.rainviewer.com/api.html" target="_blank" rel="noreferrer">RainViewer radar</a>, personal use; loaded only when requested.</p><p class="footnote">Version ' + APP_VERSION + ' \xB7 No background tracking or learning. Cached weather is available in this browser. To cache the app shell for offline reopening, <a href="./?pwa=1">enable optional offline installation</a> while online. Your browser may later evict stored files.</p></section>';
   }
   function exportData() {
     const data = Object.fromEntries(Store.keys().map((k) => [k, Store.get(k)]));
@@ -3270,6 +3429,7 @@ label {
     state.warnings = Store.get("warnings:" + key(l));
     render();
     loadWarnings(l, seq, force);
+    loadNowcast(l, force);
     if (cache && !force && Date.now() - cache.savedAt < settings.refresh * 6e4) {
       updated();
       return;
@@ -3282,7 +3442,7 @@ label {
     state.busy = true;
     status("forecast.updating");
     $("refresh").disabled = true;
-    const ids = ["best_match", ...MODELS.map((m) => m.id)];
+    const ids = ["best_match", ...MODELS.map((m) => m.id), ...regionalLocation(l) ? [CLAEF.id] : []];
     const results = await Promise.allSettled(
       ids.map(
         (id) => Provider.forecast(l, id).then((raw2) => ({
@@ -3298,7 +3458,7 @@ label {
     ), base = successes.find((m) => m.id === "best_match"), models = successes.filter((m) => m.id !== "best_match");
     state.busy = false;
     $("refresh").disabled = false;
-    if (!successes.length) {
+    if (!successes.some((m) => m.id !== CLAEF.id)) {
       state.error = {
         key: cache ? "forecast.failureSaved" : "forecast.failure"
       };
@@ -3314,9 +3474,9 @@ label {
       astro: Array.isArray(base?.raw.daily?.time) && base.raw.daily.time.every(Number.isFinite) ? base.raw.daily : null,
       base: base?.rows || [],
       models: models.map(({ id, rows: rows2 }) => ({ id, rows: rows2 })),
-      failures: ids.filter((id, i) => results[i].status === "rejected")
+      failures: ids.filter((id, i) => id !== CLAEF.id && results[i].status === "rejected")
     };
-    state.data.rows = consensus(base, models);
+    state.data.rows = consensus(base, models.filter((m) => m.id !== CLAEF.id));
     Store.set("forecast:" + key(l), state.data);
     prune("forecast:", 8);
     saveSnapshots(l, models, state.data.savedAt);
@@ -3715,8 +3875,9 @@ label {
     if (a === "export") exportData();
     if (a === "clearCache") {
       Store.keys().filter(
-        (k) => k.startsWith("forecast:") || k.startsWith("history:") || k.startsWith("warnings:")
+        (k) => k.startsWith("forecast:") || k.startsWith("history:") || k.startsWith("warnings:") || k.startsWith("nowcast:")
       ).forEach((k) => Store.remove(k));
+      state.nowcast = null;
       state.history = null;
       state.compare = null;
       status("Weather cache cleared. Current screen stays available.");
@@ -3728,7 +3889,10 @@ label {
   });
   $("gps").onclick = gps;
   $("refresh").onclick = () => loadWeather(true);
-  window.addEventListener("offline", updated);
+  window.addEventListener("offline", () => {
+    updated();
+    updateNowcastCard();
+  });
   window.addEventListener("online", () => {
     if (!state.busy) loadWeather();
   });
@@ -3736,6 +3900,7 @@ label {
     if (!document.hidden && !state.busy) loadWeather();
   });
   setInterval(() => {
+    if (!document.hidden && state.view === "weather") loadNowcast({ ...state.location });
     if (!document.hidden && !state.busy && (!state.data || Date.now() - state.data.savedAt > settings.refresh * 6e4))
       loadWeather();
   }, 6e4);
