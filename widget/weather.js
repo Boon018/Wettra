@@ -1,4 +1,4 @@
-import { MODELS, forecastParams } from '../src/api/forecastSpec.js';
+import { MODELS, CLAEF, regionalLocation, forecastParams } from '../src/api/forecastSpec.js';
 import { normalize } from '../src/weather/normalize.js';
 import { consensus } from '../src/weather/core.js';
 import { currentDisplayRow } from '../src/weather/conditions.js';
@@ -10,10 +10,11 @@ export function validCache(data, location) {
     data.rows.every(r => Number.isFinite(r.time) && Number.isFinite(r.temperature_2m));
 }
 export async function fetchForecast(location, request, now = Date.now()) {
-  const ids = ['best_match', ...MODELS.map(m => m.id)];
+  const ids = ['best_match', ...MODELS.map(m => m.id), ...(regionalLocation(location) ? [CLAEF.id] : [])];
   const results = await Promise.all(ids.map(async id => {
     try {
       const raw = await request(forecastParams(location, id, 2));
+      if (id === CLAEF.id && (!Number.isFinite(raw.latitude) || !Number.isFinite(raw.longitude) || Math.abs(raw.latitude-location.latitude) > .15 || Math.abs(raw.longitude-location.longitude) > .2)) throw Error('Regional coverage');
       return { id, raw, rows: normalize(raw) };
     } catch { return null; }
   }));

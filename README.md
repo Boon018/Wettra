@@ -1,4 +1,4 @@
-# Wettra 1.6.2
+# Wettra 1.6.3
 
 [Wettra öffnen](https://boon018.github.io/Wettra/) · [Eigenständige HTML-Datei](https://boon018.github.io/Wettra/standalone.html) · [Scriptable-Widget einrichten](https://boon018.github.io/Wettra/widget.html)
 
@@ -6,16 +6,24 @@ Wettra ist eine lokale, kontofreie Wetter-PWA für Österreich. Die Standardspra
 
 ## GeoSphere-Prognosen
 
-C-LAEF wird für Standorte im regionalen Gebiet über Open-Meteo abgerufen und in „Modelle“ mit Temperatur, Niederschlag und Wind verglichen. Das lokale Prognosejournal erfasst C-LAEF zur späteren Auswertung. Die Quelle verwendet das native Modell `geosphere_claef_austria` mit bis zu 60 Stunden Vorhersage. Die bestehende Konsensgewichtung wird erst nach Auswertung angepasst.
+C-LAEF wird für Standorte im regionalen Gebiet über Open-Meteo abgerufen und in „Modelle“ mit Temperatur, Niederschlag und Wind verglichen. Das lokale Prognosejournal erfasst C-LAEF zur späteren Auswertung. Die Quelle verwendet das native Modell `geosphere_claef_austria` mit bis zu 60 Stunden Vorhersage. Vorläufige Gewichtung für die ersten 48 Stunden: C-LAEF 75 %, ICON 12,5 %, ECMWF 7,5 %, GFS 5 %. Fehlende Werte werden je Variable aus den übrigen Modellen mit normalisierten Gewichten ergänzt. Ab 48 Stunden gelten die bisherigen globalen Gewichte. Niederschlag und Böen verwenden weiterhin den gewichteten Median und entsprechen damit bei verfügbaren C-LAEF-Werten vollständig C-LAEF. Die aktuelle Momentanschätzung bleibt Best Match.
 
 INCA wird direkt vom GeoSphere Data Hub abgerufen. Die Wetterseite zeigt Niederschlagsmengen pro 15-Minuten-Intervall bis drei Stunden nach Ausgabe. Regen und Schnee sind als Wasseräquivalent enthalten. Der Ausgabezeitpunkt, gespeicherte Daten und fehlende Werte sind gekennzeichnet. Die App speichert je Ort einen Cache, aktualisiert frühestens nach 15 Minuten und pausiert die automatische Abfrage im Hintergrund. Nach Fehlern wird frühestens nach fünf Minuten automatisch erneut versucht. Abgelaufene Intervalle werden ausgeblendet.
 
 Die Kurzfristansicht ist eine Ergänzung zur stündlichen PWA- und Widget-Prognose. Scriptable verwendet weiterhin die gemeinsame Konsensberechnung. Datenquellen sind [GeoSphere INCA](https://data.hub.geosphere.at/dataset/nowcast-v1-15min-1km) und [C-LAEF via Open-Meteo](https://open-meteo.com/en/docs/geosphere-austria-api), mit Quellenangabe gemäß CC BY 4.0.
 
+## Prognosevergleich
+
+Das kompakte Journal unter `journal:` speichert bis zu 392 Abrufe über 98 Tage. Bestehende `snapshots:`- und `scores:`-Einträge bleiben unverändert und lesbar. Neue Daten entstehen nur bei Nutzung; iOS führt keine verlässliche Hintergrundsammlung aus. Bei Speicherknappheit bleibt der bisherige Datenträgerbestand erhalten und die bestehende Speicherwarnung erscheint. Regelmäßig exportieren; Daten verschiedener Geräte werden nicht zusammengeführt.
+
+Die Auswertung vergleicht 0/25/50/75/100 % C-LAEF bei vollständig übereinstimmenden Modellstunden separat für Temperatur, Niederschlag, Wind und Böen sowie 0–6, 6–24 und 24–48 Stunden ab Abrufzeit. ERA5 liefert in diesem Release die Referenz; dort fehlen Böen, weshalb für diese keine scheinbaren Nullfehler erzeugt werden. Der frühere/spätere Zeitraum wird nach UTC-Tagen getrennt und pro Auswertung neu berechnet. Das ist eine explorative Ansicht, kein eingefrorener unabhängiger Bestätigungstest. Bis zu 30 Referenztage werden je Aufruf geladen. Eine spätere Langzeitauswertung kann die vollständigen exportierten 98 Tage verwenden. Es werden keine Gewichte automatisch gelernt.
+
+[Recherche und Versuchsplan](docs/forecast-verification.md) beschreiben die veröffentlichten Tests und den nächsten Schritt mit Stationsdaten.
+
 ## Funktionen
 
 - Aktuelles Wetter, stündliche und 16-tägige Prognose, Regenmengen pro Stunde und Wahrscheinlichkeiten.
-- Konsens aus DWD ICON, ECMWF IFS und NOAA GFS; historische ERA5-Daten, Modellvergleich und lokale Prognoseauswertung.
+- Konsens aus GeoSphere C-LAEF, DWD ICON, ECMWF IFS und NOAA GFS; historische ERA5-Daten, Modellvergleich und lokale Prognoseauswertung.
 - Ortssuche inklusive österreichischer Postleitzahlen, GPS auf unterstützten Browsern und Favoriten.
 - GeoSphere-Warnungen und eine eigene RainViewer-Radaransicht mit Zeitachse.
 - Lokale Einstellungen, gespeicherte Orte und Wettercache; kein App-Backend, Konto, Tracking oder Analytics.

@@ -43,7 +43,7 @@ export const CLAEF = {
   name: "GeoSphere C-LAEF",
   detail: "geosphere.claefDetail",
   horizon: 60,
-  comparisonOnly: true,
+  regional: true,
 };
 // Conservative regional bounds. The returned grid point is checked as well.
 export function regionalLocation(l) {
