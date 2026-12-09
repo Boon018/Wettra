@@ -1,4 +1,4 @@
-import { CORE } from "../api/forecastSpec.js";
+import { CORE, CLAEF } from "../api/forecastSpec.js";
 const finite = Number.isFinite;
 export function weightedMedian(a) {
   if (!a.length) return null;
@@ -49,9 +49,15 @@ export function consensus(base, models, now = Date.now() / 1000) {
         const a = maps
           .map((m) => ({
             v: m.map.get(t)?.[k],
-            w: weight(m.id, (t - now) / 3600),
+            w:
+              m.id === CLAEF.id
+                ? (t - now) / 3600 < 48
+                  ? 0.75
+                  : 0
+                : weight(m.id, (t - now) / 3600) *
+                  ((t - now) / 3600 < 48 ? 0.25 : 1),
           }))
-          .filter((x) => finite(x.v));
+          .filter((x) => finite(x.v) && x.w > 0);
         if (a.length) {
           out[k] = ["precipitation", "wind_gusts_10m"].includes(k)
             ? weightedMedian(a)

@@ -57,16 +57,63 @@ export function readValue(key, value, fallback) {
     return object(value) && Array.isArray(value.warnings)
       ? { ...value, warnings: value.warnings.filter(object) }
       : fallback;
-  if (key.startsWith("snapshots:"))
+  if (key.startsWith("snapshots:") || key.startsWith("journal:"))
     return Array.isArray(value)
       ? value.filter(
           (s) =>
             object(s) &&
             number(s.issued) &&
             Array.isArray(s.models) &&
-            s.models.every(model),
+            s.models.every(
+              (m) =>
+                model(m) ||
+                (s.schema === 2 &&
+                  object(m) &&
+                  typeof m.id === "string" &&
+                  Array.isArray(m.rows) &&
+                  m.rows.every(
+                    (r) =>
+                      Array.isArray(r) &&
+                      r.length === 7 &&
+                      number(r[0]) &&
+                      r.slice(1).every((v) => v === null || number(v)),
+                  )),
+            ),
         )
       : fallback;
+  if (key.startsWith("verification:")) {
+    const validStats = (s) =>
+      object(s) &&
+      [
+        "n",
+        "absolute",
+        "squared",
+        "signed",
+        "hits",
+        "misses",
+        "falseAlarms",
+        "correctDry",
+      ].every((k) => number(s[k])) &&
+      s.n >= 0 &&
+      Array.isArray(s.days) &&
+      s.days.every((d) => typeof d === "string");
+    return object(value) &&
+      value.schema === 2 &&
+      object(value.bands) &&
+      Object.values(value.bands).every(
+        (b) =>
+          object(b) &&
+          Object.values(b).every(
+            (m) =>
+              object(m) &&
+              ["calibration", "validation"].every(
+                (p) => object(m[p]) && Object.values(m[p]).every(validStats),
+              ),
+          ),
+      )
+      ? value
+      : fallback;
+  }
   if (key.startsWith("scores:")) {
     const fields = [
       "temperature_2m",

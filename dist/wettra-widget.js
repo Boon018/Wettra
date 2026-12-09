@@ -83,8 +83,11 @@ var CLAEF = {
   name: "GeoSphere C-LAEF",
   detail: "geosphere.claefDetail",
   horizon: 60,
-  comparisonOnly: true
+  regional: true
 };
+function regionalLocation(l) {
+  return Number.isFinite(l.latitude) && Number.isFinite(l.longitude) && l.latitude >= 45.5 && l.latitude <= 49.48 && l.longitude >= 8.1 && l.longitude <= 17.74;
+}
 function forecastParams(l, model, days = 16) {
   const p = {
     latitude: l.latitude,
@@ -167,8 +170,8 @@ function consensus(base, models, now = Date.now() / 1e3) {
     for (const k of CORE) {
       const a = maps.map((m) => ({
         v: m.map.get(t)?.[k],
-        w: weight(m.id, (t - now) / 3600)
-      })).filter((x) => finite2(x.v));
+        w: m.id === CLAEF.id ? (t - now) / 3600 < 48 ? 0.75 : 0 : weight(m.id, (t - now) / 3600) * ((t - now) / 3600 < 48 ? 0.25 : 1)
+      })).filter((x) => finite2(x.v) && x.w > 0);
       if (a.length) {
         out[k] = ["precipitation", "wind_gusts_10m"].includes(k) ? weightedMedian(a) : a.reduce((s, x) => s + x.v * x.w, 0) / a.reduce((s, x) => s + x.w, 0);
         if (k === "temperature_2m") {
@@ -211,10 +214,11 @@ function validCache(data, location) {
   return data?.schema === 1 && data.location && cacheKey(data.location) === cacheKey(location) && Number.isFinite(data.savedAt) && data.savedAt <= Date.now() + 6e4 && Array.isArray(data.rows) && data.rows.length > 0 && data.rows.every((r) => Number.isFinite(r.time) && Number.isFinite(r.temperature_2m));
 }
 async function fetchForecast(location, request, now = Date.now()) {
-  const ids = ["best_match", ...MODELS.map((m) => m.id)];
+  const ids = ["best_match", ...MODELS.map((m) => m.id), ...regionalLocation(location) ? [CLAEF.id] : []];
   const results = await Promise.all(ids.map(async (id) => {
     try {
       const raw = await request(forecastParams(location, id, 2));
+      if (id === CLAEF.id && (!Number.isFinite(raw.latitude) || !Number.isFinite(raw.longitude) || Math.abs(raw.latitude - location.latitude) > 0.15 || Math.abs(raw.longitude - location.longitude) > 0.2)) throw Error("Regional coverage");
       return { id, raw, rows: normalize(raw) };
     } catch {
       return null;

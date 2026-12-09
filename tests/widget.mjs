@@ -11,7 +11,7 @@ import { normalize } from '../src/weather/normalize.js';
 import { forecastCondition } from '../src/weather/conditionLabel.js';
 const now = Date.now();
 const t = Math.floor(now/3600000)*3600;
-const raw = model => ({ hourly: { time: [t,t+3600,t+7200], temperature_2m: [10,11,12], precipitation: model==='best_match'?[1,1,1]:[0,0,0], precipitation_probability:[30,30,30], cloud_cover:[90,90,90],weather_code:[61,61,61]}, current:{time:t,temperature_2m:10,precipitation:0,cloud_cover:90,weather_code:61} });
+const raw = model => ({ latitude: DEFAULT.latitude, longitude: DEFAULT.longitude, hourly: { time: [t,t+3600,t+7200], temperature_2m: [10,11,12], precipitation: model==='best_match'?[1,1,1]:[0,0,0], precipitation_probability:[30,30,30], cloud_cover:[90,90,90],weather_code:[61,61,61]}, current:{time:t,temperature_2m:10,precipitation:0,cloud_cover:90,weather_code:61} });
 const request = async p => raw(p.models);
 assert.deepEqual(parseConfig(), widgetConfig(DEFAULT));
 assert.deepEqual(linkedLocation(new URL(widgetAppURL(DEFAULT)).search), DEFAULT);
@@ -25,7 +25,7 @@ assert.equal(temperature(0,units),'32°');assert.equal(rainfall(25.4,units),'1,0
 assert.equal(temperature(null,units),'—');
 assert.throws(()=>parseConfig('{"name":"x","latitude":100,"longitude":0}'));
 const data = await fetchForecast(DEFAULT,request,now);
-assert.deepEqual(data.rows,consensus({rows:normalize(raw('best_match'))},['icon_seamless','ecmwf_ifs025','gfs_seamless'].map(id=>({id,rows:normalize(raw(id))})),now/1000));
+assert.deepEqual(data.rows,consensus({rows:normalize(raw('best_match'))},['icon_seamless','ecmwf_ifs025','gfs_seamless','geosphere_claef_austria'].map(id=>({id,rows:normalize(raw(id))})),now/1000));
 assert.equal(forecastCondition(data.rows[0])[0],'☁️');
 assert.equal(widgetRows(data,now/1000).hours[0].time,t+3600);
 assert.equal(widgetRows(data,(now+3*3600000)/1000).current,undefined);
@@ -33,7 +33,7 @@ const cached = await getWeather(DEFAULT,{read:()=>data,request:()=>{throw Error(
 assert.equal(cached.cached,true);
 let forcedCalls=0;
 await getWeather(DEFAULT,{read:()=>data,request:async p=>{forcedCalls++;return request(p)},write:()=>{}},now,true);
-assert.equal(forcedCalls,4);
+assert.equal(forcedCalls,5);
 assert.ok(Number.isFinite(todaySummary(data,DEFAULT.timezone,now).high));
 const dstStart=Date.parse('2026-03-28T23:00:00Z');
 const dstRows=Array.from({length:23},(_,i)=>({time:dstStart/1000+i*3600,temperature_2m:i,precipitation:1,uv_index:2}));
@@ -71,3 +71,16 @@ for (const family of ['small','medium','large','extraLarge']) for (const fail of
  }
 }
 console.log('PASS widget: shared consensus/icons, parameters, cache, partial/offline failures, expiry, quota and bundled Scriptable host smoke');
+// Real regional influence and independently usable fallback in Scriptable.
+const weighted = await fetchForecast(DEFAULT, async p => {
+ const d=raw(p.models); d.hourly.temperature_2m.fill(p.models==='geosphere_claef_austria'?20:10); return d;
+},now);
+assert.equal(weighted.rows[0].temperature_2m,17.5);
+const withoutRegional = await fetchForecast(DEFAULT, async p => {
+ const d=raw(p.models); if(p.models==='geosphere_claef_austria') d.latitude=0; return d;
+},now);
+assert.equal(withoutRegional.rows[0].contributors,3);
+const requested=[];
+await fetchForecast({...DEFAULT,latitude:40,longitude:-74},async p=>{requested.push(p.models);return raw(p.models)},now);
+assert.equal(requested.includes('geosphere_claef_austria'),false);
+console.log('PASS widget regional weight, invalid grid fallback and out-of-region requests');

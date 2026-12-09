@@ -67,7 +67,7 @@ export async function loadWeather(force = false) {
     models = successes.filter((m) => m.id !== "best_match");
   state.busy = false;
   $("refresh").disabled = false;
-  if (!successes.some((m) => m.id !== CLAEF.id)) {
+  if (!successes.length) {
     state.error = {
       key: cache ? "forecast.failureSaved" : "forecast.failure",
     };
@@ -89,7 +89,7 @@ export async function loadWeather(force = false) {
     models: models.map(({ id, rows }) => ({ id, rows })),
     failures: ids.filter((id, i) => id !== CLAEF.id && results[i].status === "rejected"),
   };
-  state.data.rows = consensus(base, models.filter((m) => m.id !== CLAEF.id));
+  state.data.rows = consensus(base, models);
   Store.set("forecast:" + key(l), state.data);
   prune("forecast:", 8);
   saveSnapshots(l, models, state.data.savedAt);
