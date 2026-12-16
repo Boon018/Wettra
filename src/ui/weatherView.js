@@ -58,7 +58,7 @@ export function weatherView() {
       : "Hourly consensus estimate") +
     '</div></section><section class="card"><div class="sectionhead"><h2>Next 24 hours</h2><button data-view="hourly">Details</button></div>' +
     hourstrip(rs.slice(0, 24)) +
-    "<small>Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. Ordinary rain icons are replaced by sky conditions when precipitation is below 0.05 mm and chance below 40%.</small></section>" +
+    "<small>Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.</small></section>" +
     nowcastCard() +
     warningsCard() +
     '<section class="card radar-entry"><div class="sectionhead"><h2>Weather radar</h2></div>' +

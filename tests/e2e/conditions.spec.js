@@ -1,9 +1,11 @@
 import {test,expect} from '@playwright/test';
 import {providers} from './fixtures.js';
-for(const [name,amount,probability,expected] of [
-  ['dry with low probability',0,30,'☁️'],
-  ['wet despite low probability',1,30,'🌧️'],
-  ['dry amount with substantial probability',0,40,'🌧️']
+for(const [name,amount,probability,current,expected] of [
+  ['dry with low probability',0,30,'☁️','☁️'],
+  ['wet with 11 percent',1,11,'🌧️','☁️'],
+  ['previous threshold',0,40,'🌧️','☁️'],
+  ['even odds',1,50,'🌧️','☁️'],
+  ['more likely than not',1,51,'🌧️','🌧️']
 ]) test(`consistent icons: ${name}`,async({page})=>{
  await providers(page,(data,url)=>{
    data.current.precipitation=amount;
@@ -16,10 +18,10 @@ for(const [name,amount,probability,expected] of [
  });
  await page.goto('./');
  await expect(page.locator('.temperature')).toBeVisible();
- await expect(page.locator('.condition-icon')).toHaveText(expected);
+ await expect(page.locator('.condition-icon')).toHaveText(current);
  await expect(page.locator('.hourstrip .wi').first()).toHaveText(expected);
  const summaries=await page.locator('.dayrow').allTextContents();
- expect(summaries.length).toBeGreaterThan(1);
+ expect(summaries.length).toBeGreaterThanOrEqual(16);
  expect(summaries.every(s=>s.includes(expected))).toBe(true);
  if(expected==='☁️') expect(summaries.every(s=>!s.includes('🌧️')&&!s.includes('🌦️'))).toBe(true);
  await page.locator('.dayrow').first().click();

@@ -193,8 +193,14 @@ function displayWeatherCode(row = {}) {
     precipitation_probability: probability,
     cloud_cover: cloud
   } = row;
-  if (!ordinaryRain.has(code) || !Number.isFinite(amount) || amount < 0 || amount >= 0.05 || !Number.isFinite(probability) || probability < 0 || probability >= 40)
+  if (!ordinaryRain.has(code) || !Number.isFinite(probability) || probability < 0 || probability > 100)
     return code;
+  if (row.isCurrentEstimate) {
+    if (!Number.isFinite(amount) || amount < 0 || amount >= 0.05 || probability >= 40)
+      return code;
+  } else if (Math.round(probability) > 50) {
+    return code;
+  }
   if (!Number.isFinite(cloud) || cloud < 0 || cloud > 100) return 3;
   return cloud < 10 ? 0 : cloud < 30 ? 1 : cloud < 80 ? 2 : 3;
 }
@@ -205,6 +211,7 @@ function currentDisplayRow(current, rows) {
   ).reduce((a, b) => !a || b.time > a.time ? b : a, null);
   return {
     ...current,
+    isCurrentEstimate: true,
     precipitation_probability: hour?.precipitation_probability
   };
 }

@@ -262,8 +262,8 @@ export default {
   "legacy:No data for this variable": "Keine Daten für diesen Wert",
   "legacy:Radar could not load. The map is still usable; try again later. Existing frames may be old.":
     "Radar konnte nicht geladen werden. Die Karte bleibt nutzbar; versuche es später erneut. Vorhandene Bilder können veraltet sein.",
-  "legacy:Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. Ordinary rain icons are replaced by sky conditions when precipitation is below 0.05 mm and chance below 40%.":
-    "Temperatur und Niederschlagsmenge: Modellkonsens. Regenwahrscheinlichkeit: Open-Meteo Best Match. Bei weniger als 0,05 mm und unter 40 % Wahrscheinlichkeit werden normale Regensymbole durch den tatsächlichen Himmelszustand ersetzt.",
+  "legacy:Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.":
+    "Temperatur und Niederschlagsmenge: Modellkonsens. Regenwahrscheinlichkeit: Open-Meteo Best Match. Bei höchstens 50 % zeigen Stunden- und Tagesprognosen die Bewölkung anstelle von Regen, Nieselregen oder Schauern.",
   "legacy:Delete ": "Löschen: ",
   "legacy:Erase all Wettra settings, locations, cached weather and local scores?":
     "Alle Wettra-Einstellungen, Orte, Wetterdaten und lokalen Bewertungen löschen?",

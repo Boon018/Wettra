@@ -10,14 +10,20 @@ export function displayWeatherCode(row = {}) {
   } = row;
   if (
     !ordinaryRain.has(code) ||
-    !Number.isFinite(amount) ||
-    amount < 0 ||
-    amount >= 0.05 ||
     !Number.isFinite(probability) ||
     probability < 0 ||
-    probability >= 40
+    probability > 100
   )
     return code;
+  // Current estimates have their own precipitation interval. Keep the
+  // existing dry-interval filter separate from the forecast policy.
+  if (row.isCurrentEstimate) {
+    if (!Number.isFinite(amount) || amount < 0 || amount >= 0.05 || probability >= 40)
+      return code;
+  } else if (Math.round(probability) > 50) {
+    // Match the whole percentage shown in the hourly and daily views.
+    return code;
+  }
   // Missing cloud cover must not be interpreted as a clear sky.
   if (!Number.isFinite(cloud) || cloud < 0 || cloud > 100) return 3;
   return cloud < 10 ? 0 : cloud < 30 ? 1 : cloud < 80 ? 2 : 3;
@@ -37,6 +43,7 @@ export function currentDisplayRow(current, rows) {
   // wetter following hour must not leak into the current condition late in an hour.
   return {
     ...current,
+    isCurrentEstimate: true,
     precipitation_probability: hour?.precipitation_probability,
   };
 }

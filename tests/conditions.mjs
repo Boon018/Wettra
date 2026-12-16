@@ -31,12 +31,9 @@ assert.equal(
   3,
 );
 for (const patch of [
-  { precipitation: 0.05 },
-  { precipitation: 2 },
-  { precipitation_probability: 40 },
+  { precipitation_probability: 51 },
   { precipitation_probability: null },
-  { precipitation: null },
-  { precipitation: -1 },
+  { precipitation_probability: -1 },
 ])
   assert.equal(displayWeatherCode({ ...dry, ...patch }), 61);
 for (const weather_code of [
@@ -62,18 +59,18 @@ assert.equal(
   ),
   61,
 );
-assert.equal(
-  displayWeatherCode(
-    dailyDisplayRow({ code: 61, precip: 0, prob: 30, rows: [dry] }),
-  ),
-  3,
-);
-assert.equal(
-  displayWeatherCode(
-    dailyDisplayRow({ code: 61, precip: 0.2, prob: 30, rows: [dry] }),
-  ),
-  61,
-);
+for (const weather_code of [51, 53, 55, 61, 63, 65, 80, 81, 82]) {
+  for (const probability of [0, 11, 40, 50, 50.4, 50.5, 51, 90]) {
+    for (const precipitation of [0, 0.05, 2, null]) {
+      const row = { ...dry, weather_code, precipitation, precipitation_probability: probability };
+      const expected = probability >= 50.5 ? weather_code : 3;
+      assert.equal(displayWeatherCode(row), expected);
+      assert.equal(displayWeatherCode(dailyDisplayRow({
+        code: weather_code, precip: precipitation, prob: probability, rows: [row],
+      })), expected);
+    }
+  }
+}
 assert.equal(dry.weather_code, 61);
 state.location.timezone = "Europe/Vienna";
 const dayStart = Date.UTC(2026, 5, 1) / 1000;
