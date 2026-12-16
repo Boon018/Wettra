@@ -1,6 +1,8 @@
 import {test,expect} from '@playwright/test';
 import {providers} from './fixtures.js';
-for(const [name,amount,probability,current,expected] of [
+for(const [name,amount,probability,current,expected,code=61] of [
+  ['snow at 22 percent',1,22,'🌨️','☁️',71],
+  ['snow showers at 51 percent',1,51,'🌨️','🌨️',85],
   ['dry with low probability',0,30,'☁️','☁️'],
   ['wet with 11 percent',1,11,'🌧️','☁️'],
   ['previous threshold',0,40,'🌧️','☁️'],
@@ -8,6 +10,8 @@ for(const [name,amount,probability,current,expected] of [
   ['more likely than not',1,51,'🌧️','🌧️']
 ]) test(`consistent icons: ${name}`,async({page})=>{
  await providers(page,(data,url)=>{
+   data.current.weather_code=code;
+   data.hourly.weather_code.fill(code);
    data.current.precipitation=amount;
    data.current.cloud_cover=90;
    // Best Match can disagree with the explicit-model consensus: reproduce it.
@@ -25,6 +29,7 @@ for(const [name,amount,probability,current,expected] of [
  expect(summaries.every(s=>s.includes(expected))).toBe(true);
  if(expected==='☁️') expect(summaries.every(s=>!s.includes('🌧️')&&!s.includes('🌦️'))).toBe(true);
  await page.locator('.dayrow').first().click();
+ await expect(page.locator('.dayextra p').first()).toContainText('Precipitation chance '+probability+'%');
  await expect(page.locator('.dayextra .wi').first()).toHaveText(expected);
  await page.locator('#nav [data-view="hourly"]').click();
  await expect(page.locator('tbody tr').first().locator('td').nth(1)).toHaveText(expected);

@@ -119,7 +119,7 @@ export default {
   "legacy:Next 24 hours": "Next 24 hours",
   "legacy:At a glance": "At a glance",
   "legacy:Current model / nearest hour": "Current model / nearest hour",
-  "legacy:Rain chance": "Rain chance",
+  "legacy:Precipitation chance": "Precipitation chance",
   "legacy:This hour · Best Match": "This hour · Best Match",
   "legacy:Hourly precipitation": "Hourly precipitation",
   "legacy:Hourly accumulation": "Hourly accumulation",
@@ -261,8 +261,8 @@ export default {
   "legacy:No data for this variable": "No data for this variable",
   "legacy:Radar could not load. The map is still usable; try again later. Existing frames may be old.":
     "Radar could not load. The map is still usable; try again later. Existing frames may be old.",
-  "legacy:Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.":
-    "Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.",
+  "legacy:Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.":
+    "Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.",
   "legacy:Delete ": "Delete ",
   "legacy:Erase all Wettra settings, locations, cached weather and local scores?":
     "Erase all Wettra settings, locations, cached weather and local scores?",
@@ -296,10 +296,10 @@ export default {
     "ICON gets the most influence in the first 48 hours. ECMWF takes the lead farther out. We renormalize weights whenever a model or variable is missing.",
   "legacy:Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.":
     "Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.",
-  "legacy:Rain probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.":
-    "Rain probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.",
-  "legacy:Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily rain chance is the highest hourly probability.":
-    "Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily rain chance is the highest hourly probability.",
+  "legacy:Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.":
+    "Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.",
+  "legacy:Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.":
+    "Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.",
   "legacy:Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.":
     "Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.",
   "legacy:A small historical sample, not a 30-year climate normal. Uses ten daily ERA5 requests, cached locally.":
@@ -335,8 +335,8 @@ export default {
   "legacy:Long-range trend: lower confidence. ":
     "Long-range trend: lower confidence. ",
   "legacy:Partial day. ": "Partial day. ",
-  "legacy:Daily rain chance is the maximum hourly probability.":
-    "Daily rain chance is the maximum hourly probability.",
+  "legacy:Daily precipitation chance is the maximum hourly probability.":
+    "Daily precipitation chance is the maximum hourly probability.",
   "legacy:ICON weights: ": "ICON weights: ",
   "legacy: before 48h, then ": " before 48h, then ",
   "legacy:Available weights are normalized.":

@@ -1,6 +1,7 @@
 // Display policy only: preserve raw provider codes and forecast quantities.
 // 0.05 mm is the boundary at which the default one-decimal display becomes 0.1.
 const ordinaryRain = new Set([51, 53, 55, 61, 63, 65, 80, 81, 82]);
+const forecastPrecipitation = new Set([...ordinaryRain, 71, 73, 75, 77, 85, 86]);
 export function displayWeatherCode(row = {}) {
   const {
     weather_code: code,
@@ -9,7 +10,7 @@ export function displayWeatherCode(row = {}) {
     cloud_cover: cloud,
   } = row;
   if (
-    !ordinaryRain.has(code) ||
+    !(row.isCurrentEstimate ? ordinaryRain : forecastPrecipitation).has(code) ||
     !Number.isFinite(probability) ||
     probability < 0 ||
     probability > 100

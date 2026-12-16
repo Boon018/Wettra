@@ -37,7 +37,7 @@ for (const patch of [
 ])
   assert.equal(displayWeatherCode({ ...dry, ...patch }), 61);
 for (const weather_code of [
-  0, 3, 45, 48, 56, 57, 66, 67, 71, 73, 75, 77, 85, 86, 95, 96, 99,
+  0, 3, 45, 48, 56, 57, 66, 67, 95, 96, 99,
 ])
   assert.equal(displayWeatherCode({ ...dry, weather_code }), weather_code);
 const current = { ...dry, time: 10000, precipitation: 0.2 };
@@ -59,9 +59,9 @@ assert.equal(
   ),
   61,
 );
-for (const weather_code of [51, 53, 55, 61, 63, 65, 80, 81, 82]) {
-  for (const probability of [0, 11, 40, 50, 50.4, 50.5, 51, 90]) {
-    for (const precipitation of [0, 0.05, 2, null]) {
+for (const weather_code of [51, 53, 55, 61, 63, 65, 80, 81, 82, 71, 73, 75, 77, 85, 86]) {
+  for (const probability of [0, 11, 22, 40, 50, 50.4, 50.5, 51, 90]) {
+    for (const precipitation of [0, 0.05, 1, 2, null]) {
       const row = { ...dry, weather_code, precipitation, precipitation_probability: probability };
       const expected = probability >= 50.5 ? weather_code : 3;
       assert.equal(displayWeatherCode(row), expected);
@@ -70,6 +70,10 @@ for (const weather_code of [51, 53, 55, 61, 63, 65, 80, 81, 82]) {
       })), expected);
     }
   }
+}
+for (const weather_code of [71, 73, 75, 77, 85, 86]) {
+  assert.equal(displayWeatherCode({ ...dry, weather_code, isCurrentEstimate: true }), weather_code);
+  assert.equal(displayWeatherCode({ ...dry, weather_code, precipitation_probability: null }), weather_code);
 }
 assert.equal(dry.weather_code, 61);
 state.location.timezone = "Europe/Vienna";

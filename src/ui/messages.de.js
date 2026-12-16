@@ -120,7 +120,7 @@ export default {
   "legacy:Next 24 hours": "Nächste 24 Stunden",
   "legacy:At a glance": "Auf einen Blick",
   "legacy:Current model / nearest hour": "Aktuelles Modell / nächste Stunde",
-  "legacy:Rain chance": "Regenwahrscheinlichkeit",
+  "legacy:Precipitation chance": "Niederschlagswahrscheinlichkeit",
   "legacy:This hour · Best Match": "Diese Stunde · Best Match",
   "legacy:Hourly precipitation": "Niederschlag pro Stunde",
   "legacy:Hourly accumulation": "Stundensumme",
@@ -262,8 +262,8 @@ export default {
   "legacy:No data for this variable": "Keine Daten für diesen Wert",
   "legacy:Radar could not load. The map is still usable; try again later. Existing frames may be old.":
     "Radar konnte nicht geladen werden. Die Karte bleibt nutzbar; versuche es später erneut. Vorhandene Bilder können veraltet sein.",
-  "legacy:Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.":
-    "Temperatur und Niederschlagsmenge: Modellkonsens. Regenwahrscheinlichkeit: Open-Meteo Best Match. Bei höchstens 50 % zeigen Stunden- und Tagesprognosen die Bewölkung anstelle von Regen, Nieselregen oder Schauern.",
+  "legacy:Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.":
+    "Temperatur und Niederschlagsmenge: Modellkonsens. Niederschlagswahrscheinlichkeit: Open-Meteo Best Match. Bei höchstens 50 % zeigen Stunden- und Tagesprognosen die Bewölkung anstelle von Regen, Nieselregen, Schnee oder Schauern.",
   "legacy:Delete ": "Löschen: ",
   "legacy:Erase all Wettra settings, locations, cached weather and local scores?":
     "Alle Wettra-Einstellungen, Orte, Wetterdaten und lokalen Bewertungen löschen?",
@@ -297,10 +297,10 @@ export default {
     "ICON erhält in den ersten 48 Stunden den größten Einfluss. Für längere Zeiträume wird ECMWF stärker gewichtet. Fehlt ein Modell oder Wetterwert, werden die übrigen Gewichte neu normiert.",
   "legacy:Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.":
     "Temperatur, Luftdruck, Windgeschwindigkeit und Bewölkung verwenden nach Vorlaufzeit gewichtete Mittelwerte. Für stündlichen Niederschlag und Böen werden gewichtete Mediane genutzt, um Ausreißer einzelner Modelle zu begrenzen. Extreme können dabei untergehen; beachte bei Gefahren die offiziellen Warnungen.",
-  "legacy:Rain probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.":
-    "Regenwahrscheinlichkeit, Wettersymbole, gefühlte Temperatur, Luftfeuchtigkeit, Windrichtung, Regen-/Schneeaufteilung, UV und Sichtweite stammen von Best Match. Diese Werte werden nicht aus dem Modellkonsens berechnet und können davon abweichen. Das aktuelle Wetter ist eine Modellschätzung von Best Match, keine Stationsmessung.",
-  "legacy:Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily rain chance is the highest hourly probability.":
-    "Best Match zählt nie als zusätzliche Stimme im Konsens. Fehlt ein Wert bei allen explizit ausgewählten Modellen, ergänzt Best Match die Lücke. Tagesmengen sowie Höchst- und Tiefstwerte werden aus dem Stundenkonsens berechnet; die tägliche Regenwahrscheinlichkeit ist der höchste Stundenwert.",
+  "legacy:Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.":
+    "Niederschlagswahrscheinlichkeit, Wettersymbole, gefühlte Temperatur, Luftfeuchtigkeit, Windrichtung, Regen-/Schneeaufteilung, UV und Sichtweite stammen von Best Match. Diese Werte werden nicht aus dem Modellkonsens berechnet und können davon abweichen. Das aktuelle Wetter ist eine Modellschätzung von Best Match, keine Stationsmessung.",
+  "legacy:Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.":
+    "Best Match zählt nie als zusätzliche Stimme im Konsens. Fehlt ein Wert bei allen explizit ausgewählten Modellen, ergänzt Best Match die Lücke. Tagesmengen sowie Höchst- und Tiefstwerte werden aus dem Stundenkonsens berechnet; die tägliche Niederschlagswahrscheinlichkeit ist der höchste Stundenwert.",
   "legacy:Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.":
     "Der Abrufzeitpunkt ist nicht der Modellstart. Die kostenlose Prognoseantwort enthält keinen verlässlichen Zeitstempel des Modelllaufs.",
   "legacy:A small historical sample, not a 30-year climate normal. Uses ten daily ERA5 requests, cached locally.":
@@ -336,8 +336,8 @@ export default {
   "legacy:Long-range trend: lower confidence. ":
     "Langfristiger Trend: geringere Sicherheit. ",
   "legacy:Partial day. ": "Unvollständiger Tag. ",
-  "legacy:Daily rain chance is the maximum hourly probability.":
-    "Die tägliche Regenwahrscheinlichkeit entspricht dem höchsten Stundenwert.",
+  "legacy:Daily precipitation chance is the maximum hourly probability.":
+    "Die tägliche Niederschlagswahrscheinlichkeit entspricht dem höchsten Stundenwert.",
   "legacy:ICON weights: ": "ICON-Gewichtung: ",
   "legacy: before 48h, then ": " vor 48 Stunden, danach ",
   "legacy:Available weights are normalized.":

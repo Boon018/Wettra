@@ -12,7 +12,7 @@
       name="description"
       content="Privates, lokales Wetter für Österreich. Prognosen, Modellvergleiche und Wetterrückblick."
     />
-    <meta name="wettra-version" content="1.6.4" />
+    <meta name="wettra-version" content="1.6.5" />
     <title>Wettra</title>
     <style>
       :root {
@@ -698,12 +698,12 @@ label {
 #locationHelp details { margin: 16px 0; }
 
     </style>
-  <meta name="wettra-build" content="3b5fca601284"></head>
+  <meta name="wettra-build" content="21c0fb885266"></head>
   <body data-theme="auto">
     <header>
       <div>
         <div class="brand">
-          Wettra <span class="small">v1.6.4</span>
+          Wettra <span class="small">v1.6.5</span>
         </div>
         <h1 id="locationTitle">Graz</h1>
       </div>
@@ -1132,7 +1132,7 @@ label {
     "legacy:Next 24 hours": "Next 24 hours",
     "legacy:At a glance": "At a glance",
     "legacy:Current model / nearest hour": "Current model / nearest hour",
-    "legacy:Rain chance": "Rain chance",
+    "legacy:Precipitation chance": "Precipitation chance",
     "legacy:This hour \xB7 Best Match": "This hour \xB7 Best Match",
     "legacy:Hourly precipitation": "Hourly precipitation",
     "legacy:Hourly accumulation": "Hourly accumulation",
@@ -1254,7 +1254,7 @@ label {
     "legacy:No hourly data in this period. Refresh when online.": "No hourly data in this period. Refresh when online.",
     "legacy:No data for this variable": "No data for this variable",
     "legacy:Radar could not load. The map is still usable; try again later. Existing frames may be old.": "Radar could not load. The map is still usable; try again later. Existing frames may be old.",
-    "legacy:Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.": "Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.",
+    "legacy:Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.": "Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.",
     "legacy:Delete ": "Delete ",
     "legacy:Erase all Wettra settings, locations, cached weather and local scores?": "Erase all Wettra settings, locations, cached weather and local scores?",
     "legacy:Weather cache cleared. Current screen stays available.": "Weather cache cleared. Current screen stays available.",
@@ -1276,8 +1276,8 @@ label {
     "legacy:This is an experimental heuristic, not a proven improvement over any provider. Alpine terrain and thunderstorms can differ sharply within one model grid cell.": "This is an experimental heuristic, not a proven improvement over any provider. Alpine terrain and thunderstorms can differ sharply within one model grid cell.",
     "legacy:ICON gets the most influence in the first 48 hours. ECMWF takes the lead farther out. We renormalize weights whenever a model or variable is missing.": "ICON gets the most influence in the first 48 hours. ECMWF takes the lead farther out. We renormalize weights whenever a model or variable is missing.",
     "legacy:Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.": "Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.",
-    "legacy:Rain probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.": "Rain probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.",
-    "legacy:Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily rain chance is the highest hourly probability.": "Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily rain chance is the highest hourly probability.",
+    "legacy:Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.": "Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.",
+    "legacy:Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.": "Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.",
     "legacy:Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.": "Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.",
     "legacy:A small historical sample, not a 30-year climate normal. Uses ten daily ERA5 requests, cached locally.": "A small historical sample, not a 30-year climate normal. Uses ten daily ERA5 requests, cached locally.",
     "legacy:Slide to inspect \xB7 ": "Slide to inspect \xB7 ",
@@ -1304,7 +1304,7 @@ label {
     "legacy:day outlook": "day outlook",
     "legacy:Long-range trend: lower confidence. ": "Long-range trend: lower confidence. ",
     "legacy:Partial day. ": "Partial day. ",
-    "legacy:Daily rain chance is the maximum hourly probability.": "Daily rain chance is the maximum hourly probability.",
+    "legacy:Daily precipitation chance is the maximum hourly probability.": "Daily precipitation chance is the maximum hourly probability.",
     "legacy:ICON weights: ": "ICON weights: ",
     "legacy: before 48h, then ": " before 48h, then ",
     "legacy:Available weights are normalized.": "Available weights are normalized.",
@@ -1525,7 +1525,7 @@ label {
     "legacy:Next 24 hours": "N\xE4chste 24 Stunden",
     "legacy:At a glance": "Auf einen Blick",
     "legacy:Current model / nearest hour": "Aktuelles Modell / n\xE4chste Stunde",
-    "legacy:Rain chance": "Regenwahrscheinlichkeit",
+    "legacy:Precipitation chance": "Niederschlagswahrscheinlichkeit",
     "legacy:This hour \xB7 Best Match": "Diese Stunde \xB7 Best Match",
     "legacy:Hourly precipitation": "Niederschlag pro Stunde",
     "legacy:Hourly accumulation": "Stundensumme",
@@ -1647,7 +1647,7 @@ label {
     "legacy:No hourly data in this period. Refresh when online.": "Keine Stundendaten f\xFCr diesen Zeitraum. Aktualisiere, sobald du online bist.",
     "legacy:No data for this variable": "Keine Daten f\xFCr diesen Wert",
     "legacy:Radar could not load. The map is still usable; try again later. Existing frames may be old.": "Radar konnte nicht geladen werden. Die Karte bleibt nutzbar; versuche es sp\xE4ter erneut. Vorhandene Bilder k\xF6nnen veraltet sein.",
-    "legacy:Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.": "Temperatur und Niederschlagsmenge: Modellkonsens. Regenwahrscheinlichkeit: Open-Meteo Best Match. Bei h\xF6chstens 50 % zeigen Stunden- und Tagesprognosen die Bew\xF6lkung anstelle von Regen, Nieselregen oder Schauern.",
+    "legacy:Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.": "Temperatur und Niederschlagsmenge: Modellkonsens. Niederschlagswahrscheinlichkeit: Open-Meteo Best Match. Bei h\xF6chstens 50 % zeigen Stunden- und Tagesprognosen die Bew\xF6lkung anstelle von Regen, Nieselregen, Schnee oder Schauern.",
     "legacy:Delete ": "L\xF6schen: ",
     "legacy:Erase all Wettra settings, locations, cached weather and local scores?": "Alle Wettra-Einstellungen, Orte, Wetterdaten und lokalen Bewertungen l\xF6schen?",
     "legacy:Weather cache cleared. Current screen stays available.": "Wettercache geleert. Die aktuelle Ansicht bleibt verf\xFCgbar.",
@@ -1669,8 +1669,8 @@ label {
     "legacy:This is an experimental heuristic, not a proven improvement over any provider. Alpine terrain and thunderstorms can differ sharply within one model grid cell.": "Dies ist eine experimentelle Heuristik und keine nachgewiesene Verbesserung gegen\xFCber einem Anbieter. Im Alpenraum und bei Gewittern kann sich das Wetter innerhalb einer Modellgitterzelle stark unterscheiden.",
     "legacy:ICON gets the most influence in the first 48 hours. ECMWF takes the lead farther out. We renormalize weights whenever a model or variable is missing.": "ICON erh\xE4lt in den ersten 48 Stunden den gr\xF6\xDFten Einfluss. F\xFCr l\xE4ngere Zeitr\xE4ume wird ECMWF st\xE4rker gewichtet. Fehlt ein Modell oder Wetterwert, werden die \xFCbrigen Gewichte neu normiert.",
     "legacy:Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.": "Temperatur, Luftdruck, Windgeschwindigkeit und Bew\xF6lkung verwenden nach Vorlaufzeit gewichtete Mittelwerte. F\xFCr st\xFCndlichen Niederschlag und B\xF6en werden gewichtete Mediane genutzt, um Ausrei\xDFer einzelner Modelle zu begrenzen. Extreme k\xF6nnen dabei untergehen; beachte bei Gefahren die offiziellen Warnungen.",
-    "legacy:Rain probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.": "Regenwahrscheinlichkeit, Wettersymbole, gef\xFChlte Temperatur, Luftfeuchtigkeit, Windrichtung, Regen-/Schneeaufteilung, UV und Sichtweite stammen von Best Match. Diese Werte werden nicht aus dem Modellkonsens berechnet und k\xF6nnen davon abweichen. Das aktuelle Wetter ist eine Modellsch\xE4tzung von Best Match, keine Stationsmessung.",
-    "legacy:Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily rain chance is the highest hourly probability.": "Best Match z\xE4hlt nie als zus\xE4tzliche Stimme im Konsens. Fehlt ein Wert bei allen explizit ausgew\xE4hlten Modellen, erg\xE4nzt Best Match die L\xFCcke. Tagesmengen sowie H\xF6chst- und Tiefstwerte werden aus dem Stundenkonsens berechnet; die t\xE4gliche Regenwahrscheinlichkeit ist der h\xF6chste Stundenwert.",
+    "legacy:Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.": "Niederschlagswahrscheinlichkeit, Wettersymbole, gef\xFChlte Temperatur, Luftfeuchtigkeit, Windrichtung, Regen-/Schneeaufteilung, UV und Sichtweite stammen von Best Match. Diese Werte werden nicht aus dem Modellkonsens berechnet und k\xF6nnen davon abweichen. Das aktuelle Wetter ist eine Modellsch\xE4tzung von Best Match, keine Stationsmessung.",
+    "legacy:Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.": "Best Match z\xE4hlt nie als zus\xE4tzliche Stimme im Konsens. Fehlt ein Wert bei allen explizit ausgew\xE4hlten Modellen, erg\xE4nzt Best Match die L\xFCcke. Tagesmengen sowie H\xF6chst- und Tiefstwerte werden aus dem Stundenkonsens berechnet; die t\xE4gliche Niederschlagswahrscheinlichkeit ist der h\xF6chste Stundenwert.",
     "legacy:Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.": "Der Abrufzeitpunkt ist nicht der Modellstart. Die kostenlose Prognoseantwort enth\xE4lt keinen verl\xE4sslichen Zeitstempel des Modelllaufs.",
     "legacy:A small historical sample, not a 30-year climate normal. Uses ten daily ERA5 requests, cached locally.": "Eine kleine historische Stichprobe, kein 30-j\xE4hriges Klimamittel. Es werden zehn t\xE4gliche ERA5-Abfragen verwendet und lokal gespeichert.",
     "legacy:Slide to inspect \xB7 ": "Zum Pr\xFCfen verschieben \xB7 ",
@@ -1697,7 +1697,7 @@ label {
     "legacy:day outlook": "Tage-Vorschau",
     "legacy:Long-range trend: lower confidence. ": "Langfristiger Trend: geringere Sicherheit. ",
     "legacy:Partial day. ": "Unvollst\xE4ndiger Tag. ",
-    "legacy:Daily rain chance is the maximum hourly probability.": "Die t\xE4gliche Regenwahrscheinlichkeit entspricht dem h\xF6chsten Stundenwert.",
+    "legacy:Daily precipitation chance is the maximum hourly probability.": "Die t\xE4gliche Niederschlagswahrscheinlichkeit entspricht dem h\xF6chsten Stundenwert.",
     "legacy:ICON weights: ": "ICON-Gewichtung: ",
     "legacy: before 48h, then ": " vor 48 Stunden, danach ",
     "legacy:Available weights are normalized.": "Die verf\xFCgbaren Gewichte werden normiert.",
@@ -1884,6 +1884,7 @@ label {
 
   // src/weather/conditions.js
   var ordinaryRain = /* @__PURE__ */ new Set([51, 53, 55, 61, 63, 65, 80, 81, 82]);
+  var forecastPrecipitation = /* @__PURE__ */ new Set([...ordinaryRain, 71, 73, 75, 77, 85, 86]);
   function displayWeatherCode(row = {}) {
     const {
       weather_code: code,
@@ -1891,7 +1892,7 @@ label {
       precipitation_probability: probability,
       cloud_cover: cloud
     } = row;
-    if (!ordinaryRain.has(code) || !Number.isFinite(probability) || probability < 0 || probability > 100)
+    if (!(row.isCurrentEstimate ? ordinaryRain : forecastPrecipitation).has(code) || !Number.isFinite(probability) || probability < 0 || probability > 100)
       return code;
     if (row.isCurrentEstimate) {
       if (!Number.isFinite(amount) || amount < 0 || amount >= 0.05 || probability >= 40)
@@ -2890,12 +2891,12 @@ label {
       return locationControls() + empty() + nowcastCard() + '<section class="card radar-entry"><h2>Weather radar</h2>' + radarContent() + "</section>";
     const data = state.data, rs = upcoming(), h = rs[0] || {}, c = data.current || h, days = daily(data.rows), today = days.find((d) => d.date === dateKey(Date.now() / 1e3)) || days[0], co = forecastCondition(data.current ? currentDisplayRow(c, data.rows) : c);
     const ai = data.astro?.time?.findIndex((t2) => dateKey(t2) === today?.date) ?? -1;
-    return locationControls() + '<div class="weather-columns"><div><section class="hero"><div class="condition-icon">' + co[0] + '</div><div class="temperature">' + temp(c.temperature_2m) + '</div><div class="condition">' + co[1] + '</div><p class="muted">Feels like ' + temp(c.apparent_temperature) + " \xB7 H " + temp(today?.high) + " / L " + temp(today?.low) + '</p><div class="pill">' + (data.current ? "Current model estimate \xB7 " + time(c.time) : "Hourly consensus estimate") + '</div></section><section class="card"><div class="sectionhead"><h2>Next 24 hours</h2><button data-view="hourly">Details</button></div>' + hourstrip(rs.slice(0, 24)) + "<small>Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.</small></section>" + nowcastCard() + warningsCard() + '<section class="card radar-entry"><div class="sectionhead"><h2>Weather radar</h2></div>' + radarContent() + '</section></div><div><section class="card days"><div class="sectionhead"><h2>' + days.length + '-day outlook</h2><span class="tag">Tap a day</span></div>' + days.map(
+    return locationControls() + '<div class="weather-columns"><div><section class="hero"><div class="condition-icon">' + co[0] + '</div><div class="temperature">' + temp(c.temperature_2m) + '</div><div class="condition">' + co[1] + '</div><p class="muted">Feels like ' + temp(c.apparent_temperature) + " \xB7 H " + temp(today?.high) + " / L " + temp(today?.low) + '</p><div class="pill">' + (data.current ? "Current model estimate \xB7 " + time(c.time) : "Hourly consensus estimate") + '</div></section><section class="card"><div class="sectionhead"><h2>Next 24 hours</h2><button data-view="hourly">Details</button></div>' + hourstrip(rs.slice(0, 24)) + "<small>Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.</small></section>" + nowcastCard() + warningsCard() + '<section class="card radar-entry"><div class="sectionhead"><h2>Weather radar</h2></div>' + radarContent() + '</section></div><div><section class="card days"><div class="sectionhead"><h2>' + days.length + '-day outlook</h2><span class="tag">Tap a day</span></div>' + days.map(
       (d, i) => '<details><summary class="dayrow"><span>' + esc(
         d.date === dateKey(Date.now() / 1e3) ? "Today" : time(d.time, { weekday: "short", day: "numeric" })
-      ) + "</span><span>" + forecastCondition(dailyDisplayRow(d))[0] + '</span><div><div class="bar"></div><small class="blue">' + rain(d.precip) + '</small></div><span class="daytemp"><span class="muted">' + temp(d.low) + "</span> " + temp(d.high) + '</span></summary><div class="dayextra"><p>Rain chance ' + fmt(d.prob) + "% \xB7 Wind " + wind(d.wind) + " \xB7 Gusts " + wind(d.gust) + '</p><p class="footnote">' + (i >= 7 ? "Long-range trend: lower confidence. " : "") + (d.complete ? "" : "Partial day. ") + "Daily rain chance is the maximum hourly probability.</p>" + hourstrip(d.rows) + "</div></details>"
+      ) + "</span><span>" + forecastCondition(dailyDisplayRow(d))[0] + '</span><div><div class="bar"></div><small class="blue">' + rain(d.precip) + '</small></div><span class="daytemp"><span class="muted">' + temp(d.low) + "</span> " + temp(d.high) + '</span></summary><div class="dayextra"><p>Precipitation chance ' + fmt(d.prob) + "% \xB7 Wind " + wind(d.wind) + " \xB7 Gusts " + wind(d.gust) + '</p><p class="footnote">' + (i >= 7 ? "Long-range trend: lower confidence. " : "") + (d.complete ? "" : "Partial day. ") + "Daily precipitation chance is the maximum hourly probability.</p>" + hourstrip(d.rows) + "</div></details>"
     ).join("") + '</section></div></div><section class="card"><div class="sectionhead"><h2>At a glance</h2><small>Current model / nearest hour</small></div><div class="grid">' + metric(
-      "Rain chance",
+      "Precipitation chance",
       fmt(h.precipitation_probability) + "%",
       "This hour \xB7 Best Match"
     ) + metric(
@@ -2928,7 +2929,7 @@ label {
     ["temperature_2m", "Temperature"],
     ["apparent_temperature", "Feels like"],
     ["precipitation", "Precipitation / hour"],
-    ["precipitation_probability", "Rain chance"],
+    ["precipitation_probability", "Precipitation chance"],
     ["wind_speed_10m", "Wind"],
     ["wind_gusts_10m", "Gusts"],
     ["pressure_msl", "Pressure"],
@@ -3485,11 +3486,11 @@ label {
           d.models.find((x) => x.id === m.id)?.rows.find((x) => x.time === r.time)?.temperature_2m
         ) + "</td>"
       ).join("") + "<td>" + temp(r.temperature_2m) + "</td></tr>"
-    ).join("") + "</tbody></table></div></section>" : "") + '<section class="card stack"><h2>How consensus works</h2><p>Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.</p><p>Rain probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.</p><p>Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily rain chance is the highest hourly probability.</p><p>' + t("verification.weightDetails") + '</p><p class="footnote">Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.</p></section><section class="card stack"><h2>Local forecast journal</h2><p>' + snaps.length + " " + t("verification.retention") + '</p><button data-action="score">Evaluate mature forecasts</button><div id="scoreMessage">' + (verification?.schema === 2 ? verificationHTML(verification) : scores ? scoresHTML(scores) : '<p class="footnote">' + t("verification.wait") + "</p>") + "</div></section>";
+    ).join("") + "</tbody></table></div></section>" : "") + '<section class="card stack"><h2>How consensus works</h2><p>Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.</p><p>Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.</p><p>Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.</p><p>' + t("verification.weightDetails") + '</p><p class="footnote">Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.</p></section><section class="card stack"><h2>Local forecast journal</h2><p>' + snaps.length + " " + t("verification.retention") + '</p><button data-action="score">Evaluate mature forecasts</button><div id="scoreMessage">' + (verification?.schema === 2 ? verificationHTML(verification) : scores ? scoresHTML(scores) : '<p class="footnote">' + t("verification.wait") + "</p>") + "</div></section>";
   }
 
   // src/app/version.js
-  var APP_VERSION = false ? "development" : "1.6.4";
+  var APP_VERSION = false ? "development" : "1.6.5";
 
   // src/weather/widgetConfig.js
   var WIDGET_DEFAULT = { name: "Graz", latitude: 47.0707, longitude: 15.4395, timezone: "Europe/Vienna" };

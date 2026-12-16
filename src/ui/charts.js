@@ -17,7 +17,7 @@ export const chartOptions = [
   ["temperature_2m", "Temperature"],
   ["apparent_temperature", "Feels like"],
   ["precipitation", "Precipitation / hour"],
-  ["precipitation_probability", "Rain chance"],
+  ["precipitation_probability", "Precipitation chance"],
   ["wind_speed_10m", "Wind"],
   ["wind_gusts_10m", "Gusts"],
   ["pressure_msl", "Pressure"],
