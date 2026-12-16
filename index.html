@@ -12,7 +12,7 @@
       name="description"
       content="Privates, lokales Wetter für Österreich. Prognosen, Modellvergleiche und Wetterrückblick."
     />
-    <meta name="wettra-version" content="1.6.3" />
+    <meta name="wettra-version" content="1.6.4" />
     <title>Wettra</title>
     <style>
       :root {
@@ -698,12 +698,12 @@ label {
 #locationHelp details { margin: 16px 0; }
 
     </style>
-  <meta name="wettra-build" content="ff635696893f"></head>
+  <meta name="wettra-build" content="3b5fca601284"></head>
   <body data-theme="auto">
     <header>
       <div>
         <div class="brand">
-          Wettra <span class="small">v1.6.3</span>
+          Wettra <span class="small">v1.6.4</span>
         </div>
         <h1 id="locationTitle">Graz</h1>
       </div>
@@ -1254,7 +1254,7 @@ label {
     "legacy:No hourly data in this period. Refresh when online.": "No hourly data in this period. Refresh when online.",
     "legacy:No data for this variable": "No data for this variable",
     "legacy:Radar could not load. The map is still usable; try again later. Existing frames may be old.": "Radar could not load. The map is still usable; try again later. Existing frames may be old.",
-    "legacy:Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. Ordinary rain icons are replaced by sky conditions when precipitation is below 0.05 mm and chance below 40%.": "Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. Ordinary rain icons are replaced by sky conditions when precipitation is below 0.05 mm and chance below 40%.",
+    "legacy:Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.": "Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.",
     "legacy:Delete ": "Delete ",
     "legacy:Erase all Wettra settings, locations, cached weather and local scores?": "Erase all Wettra settings, locations, cached weather and local scores?",
     "legacy:Weather cache cleared. Current screen stays available.": "Weather cache cleared. Current screen stays available.",
@@ -1647,7 +1647,7 @@ label {
     "legacy:No hourly data in this period. Refresh when online.": "Keine Stundendaten f\xFCr diesen Zeitraum. Aktualisiere, sobald du online bist.",
     "legacy:No data for this variable": "Keine Daten f\xFCr diesen Wert",
     "legacy:Radar could not load. The map is still usable; try again later. Existing frames may be old.": "Radar konnte nicht geladen werden. Die Karte bleibt nutzbar; versuche es sp\xE4ter erneut. Vorhandene Bilder k\xF6nnen veraltet sein.",
-    "legacy:Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. Ordinary rain icons are replaced by sky conditions when precipitation is below 0.05 mm and chance below 40%.": "Temperatur und Niederschlagsmenge: Modellkonsens. Regenwahrscheinlichkeit: Open-Meteo Best Match. Bei weniger als 0,05 mm und unter 40 % Wahrscheinlichkeit werden normale Regensymbole durch den tats\xE4chlichen Himmelszustand ersetzt.",
+    "legacy:Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.": "Temperatur und Niederschlagsmenge: Modellkonsens. Regenwahrscheinlichkeit: Open-Meteo Best Match. Bei h\xF6chstens 50 % zeigen Stunden- und Tagesprognosen die Bew\xF6lkung anstelle von Regen, Nieselregen oder Schauern.",
     "legacy:Delete ": "L\xF6schen: ",
     "legacy:Erase all Wettra settings, locations, cached weather and local scores?": "Alle Wettra-Einstellungen, Orte, Wetterdaten und lokalen Bewertungen l\xF6schen?",
     "legacy:Weather cache cleared. Current screen stays available.": "Wettercache geleert. Die aktuelle Ansicht bleibt verf\xFCgbar.",
@@ -1891,8 +1891,14 @@ label {
       precipitation_probability: probability,
       cloud_cover: cloud
     } = row;
-    if (!ordinaryRain.has(code) || !Number.isFinite(amount) || amount < 0 || amount >= 0.05 || !Number.isFinite(probability) || probability < 0 || probability >= 40)
+    if (!ordinaryRain.has(code) || !Number.isFinite(probability) || probability < 0 || probability > 100)
       return code;
+    if (row.isCurrentEstimate) {
+      if (!Number.isFinite(amount) || amount < 0 || amount >= 0.05 || probability >= 40)
+        return code;
+    } else if (Math.round(probability) > 50) {
+      return code;
+    }
     if (!Number.isFinite(cloud) || cloud < 0 || cloud > 100) return 3;
     return cloud < 10 ? 0 : cloud < 30 ? 1 : cloud < 80 ? 2 : 3;
   }
@@ -1903,6 +1909,7 @@ label {
     ).reduce((a, b) => !a || b.time > a.time ? b : a, null);
     return {
       ...current,
+      isCurrentEstimate: true,
       precipitation_probability: hour?.precipitation_probability
     };
   }
@@ -2883,7 +2890,7 @@ label {
       return locationControls() + empty() + nowcastCard() + '<section class="card radar-entry"><h2>Weather radar</h2>' + radarContent() + "</section>";
     const data = state.data, rs = upcoming(), h = rs[0] || {}, c = data.current || h, days = daily(data.rows), today = days.find((d) => d.date === dateKey(Date.now() / 1e3)) || days[0], co = forecastCondition(data.current ? currentDisplayRow(c, data.rows) : c);
     const ai = data.astro?.time?.findIndex((t2) => dateKey(t2) === today?.date) ?? -1;
-    return locationControls() + '<div class="weather-columns"><div><section class="hero"><div class="condition-icon">' + co[0] + '</div><div class="temperature">' + temp(c.temperature_2m) + '</div><div class="condition">' + co[1] + '</div><p class="muted">Feels like ' + temp(c.apparent_temperature) + " \xB7 H " + temp(today?.high) + " / L " + temp(today?.low) + '</p><div class="pill">' + (data.current ? "Current model estimate \xB7 " + time(c.time) : "Hourly consensus estimate") + '</div></section><section class="card"><div class="sectionhead"><h2>Next 24 hours</h2><button data-view="hourly">Details</button></div>' + hourstrip(rs.slice(0, 24)) + "<small>Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. Ordinary rain icons are replaced by sky conditions when precipitation is below 0.05 mm and chance below 40%.</small></section>" + nowcastCard() + warningsCard() + '<section class="card radar-entry"><div class="sectionhead"><h2>Weather radar</h2></div>' + radarContent() + '</section></div><div><section class="card days"><div class="sectionhead"><h2>' + days.length + '-day outlook</h2><span class="tag">Tap a day</span></div>' + days.map(
+    return locationControls() + '<div class="weather-columns"><div><section class="hero"><div class="condition-icon">' + co[0] + '</div><div class="temperature">' + temp(c.temperature_2m) + '</div><div class="condition">' + co[1] + '</div><p class="muted">Feels like ' + temp(c.apparent_temperature) + " \xB7 H " + temp(today?.high) + " / L " + temp(today?.low) + '</p><div class="pill">' + (data.current ? "Current model estimate \xB7 " + time(c.time) : "Hourly consensus estimate") + '</div></section><section class="card"><div class="sectionhead"><h2>Next 24 hours</h2><button data-view="hourly">Details</button></div>' + hourstrip(rs.slice(0, 24)) + "<small>Temperature & rainfall amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of ordinary rain, drizzle or showers.</small></section>" + nowcastCard() + warningsCard() + '<section class="card radar-entry"><div class="sectionhead"><h2>Weather radar</h2></div>' + radarContent() + '</section></div><div><section class="card days"><div class="sectionhead"><h2>' + days.length + '-day outlook</h2><span class="tag">Tap a day</span></div>' + days.map(
       (d, i) => '<details><summary class="dayrow"><span>' + esc(
         d.date === dateKey(Date.now() / 1e3) ? "Today" : time(d.time, { weekday: "short", day: "numeric" })
       ) + "</span><span>" + forecastCondition(dailyDisplayRow(d))[0] + '</span><div><div class="bar"></div><small class="blue">' + rain(d.precip) + '</small></div><span class="daytemp"><span class="muted">' + temp(d.low) + "</span> " + temp(d.high) + '</span></summary><div class="dayextra"><p>Rain chance ' + fmt(d.prob) + "% \xB7 Wind " + wind(d.wind) + " \xB7 Gusts " + wind(d.gust) + '</p><p class="footnote">' + (i >= 7 ? "Long-range trend: lower confidence. " : "") + (d.complete ? "" : "Partial day. ") + "Daily rain chance is the maximum hourly probability.</p>" + hourstrip(d.rows) + "</div></details>"
@@ -3482,7 +3489,7 @@ label {
   }
 
   // src/app/version.js
-  var APP_VERSION = false ? "development" : "1.6.3";
+  var APP_VERSION = false ? "development" : "1.6.4";
 
   // src/weather/widgetConfig.js
   var WIDGET_DEFAULT = { name: "Graz", latitude: 47.0707, longitude: 15.4395, timezone: "Europe/Vienna" };
