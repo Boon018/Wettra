@@ -42,3 +42,28 @@ for(const [name,amount,probability,current,expected,code=61] of [
  await page.locator('#nav [data-view="hourly"]').click();
  await expect(page.locator('tbody tr').first().locator('td').nth(1)).toHaveText(expected);
 });
+
+test('daily hail cannot borrow a cloudy hour’s probability', async ({page}) => {
+  await providers(page, data => {
+    const h = data.hourly;
+    h.weather_code.fill(3);
+    h.precipitation_probability.fill(70);
+    h.precipitation.fill(0);
+    h.cloud_cover = h.time.map(() => 90);
+    // Every complete day contains both types of hours, regardless of timezone.
+    for (let i = 0; i < h.time.length; i += 2) {
+      h.weather_code[i] = 99;
+      h.precipitation_probability[i] = 16;
+    }
+    return data;
+  });
+  await page.goto('./');
+  const summary = page.locator('.dayrow').nth(1);
+  await expect(summary).toContainText('☁️');
+  await summary.click();
+  const details = page.locator('.dayextra').nth(1);
+  await expect(details.locator('p').first()).toContainText('Precipitation chance 70%');
+  await expect(details).toContainText('16% chance');
+  await expect(details).toContainText('70% chance');
+  await expect(details).not.toContainText('⛈️');
+});

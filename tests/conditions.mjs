@@ -102,3 +102,25 @@ assert.equal(
 console.log(
   "PASS: dry/low-probability rain icons, thresholds, missing values, hazardous codes and current/daily interval handling.",
 );
+
+// A day's maximum probability is a statistic, not evidence for another hour.
+const hail = { ...dry, time: dayStart, weather_code: 99, precipitation_probability: 16 };
+const cloudy = { ...dry, time: dayStart + 3600, weather_code: 3, precipitation_probability: 70 };
+const rain = { ...dry, time: dayStart + 7200, precipitation_probability: 51 };
+for (const rows of [[hail, cloudy], [cloudy, hail]]) {
+  const [day] = daily(rows);
+  assert.equal(day.prob, 70);
+  const icon = dailyDisplayRow(day);
+  assert.equal(displayWeatherCode(icon), 3);
+  assert.equal(icon.precipitation_probability, 70);
+  assert.equal(icon.weather_code, 3);
+}
+for (const probability of [16, 50, 50.4, 50.5, 51]) {
+  const storm = { ...hail, precipitation_probability: probability };
+  const [day] = daily([storm, cloudy, rain]);
+  const icon = dailyDisplayRow(day);
+  const expected = probability >= 50.5 ? storm : rain;
+  assert.equal(icon.weather_code, expected.weather_code);
+  assert.equal(icon.precipitation_probability, expected.precipitation_probability);
+  assert.equal(day.prob, 70);
+}

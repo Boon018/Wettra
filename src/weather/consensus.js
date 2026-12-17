@@ -25,7 +25,6 @@ export function daily(rows) {
       prob: max("precipitation_probability"),
       wind: max("wind_speed_10m"),
       gust: max("wind_gusts_10m"),
-      code: max("weather_code"),
       complete: rs.length >= 23,
     };
   });

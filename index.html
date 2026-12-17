@@ -12,7 +12,7 @@
       name="description"
       content="Privates, lokales Wetter für Österreich. Prognosen, Modellvergleiche und Wetterrückblick."
     />
-    <meta name="wettra-version" content="1.6.5.b2" />
+    <meta name="wettra-version" content="1.6.5.b3" />
     <title>Wettra</title>
     <style>
       :root {
@@ -698,12 +698,12 @@ label {
 #locationHelp details { margin: 16px 0; }
 
     </style>
-  <meta name="wettra-build" content="88c3d99dbe99"></head>
+  <meta name="wettra-build" content="f4e351ec9b5f"></head>
   <body data-theme="auto">
     <header>
       <div>
         <div class="brand">
-          Wettra <span class="small">v1.6.5.b2</span>
+          Wettra <span class="small">v1.6.5.b3</span>
         </div>
         <h1 id="locationTitle">Graz</h1>
       </div>
@@ -1915,13 +1915,17 @@ label {
     };
   }
   function dailyDisplayRow(day) {
-    const clouds = day.rows.map((r) => r.cloud_cover).filter((v) => Number.isFinite(v) && v >= 0 && v <= 100);
-    return {
-      weather_code: day.code,
-      precipitation: day.precip,
-      precipitation_probability: day.prob,
-      cloud_cover: clouds.length ? clouds.reduce((a, b) => a + b, 0) / clouds.length : null
-    };
+    let selected;
+    let bestCode = -Infinity;
+    for (const row of day.rows) {
+      const code = displayWeatherCode(row);
+      if (!Number.isFinite(code)) continue;
+      if (code > bestCode || code === bestCode && (row.precipitation_probability ?? -1) > (selected.precipitation_probability ?? -1)) {
+        selected = row;
+        bestCode = code;
+      }
+    }
+    return { ...selected, is_day: 1 };
   }
 
   // src/weather/conditionLabel.js
@@ -2296,7 +2300,6 @@ label {
         prob: max("precipitation_probability"),
         wind: max("wind_speed_10m"),
         gust: max("wind_gusts_10m"),
-        code: max("weather_code"),
         complete: rs.length >= 23
       };
     });
@@ -3490,7 +3493,7 @@ label {
   }
 
   // src/app/version.js
-  var APP_VERSION = false ? "development" : "1.6.5.b2";
+  var APP_VERSION = false ? "development" : "1.6.5.b3";
 
   // src/weather/widgetConfig.js
   var WIDGET_DEFAULT = { name: "Graz", latitude: 47.0707, longitude: 15.4395, timezone: "Europe/Vienna" };

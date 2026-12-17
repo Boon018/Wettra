@@ -52,15 +52,23 @@ export function currentDisplayRow(current, rows) {
   };
 }
 export function dailyDisplayRow(day) {
-  const clouds = day.rows
-    .map((r) => r.cloud_cover)
-    .filter((v) => Number.isFinite(v) && v >= 0 && v <= 100);
-  return {
-    weather_code: day.code,
-    precipitation: day.precip,
-    precipitation_probability: day.prob,
-    cloud_cover: clouds.length
-      ? clouds.reduce((a, b) => a + b, 0) / clouds.length
-      : null,
-  };
+  // Rank only symbols that each hour can show on its own. The daily
+  // probability maximum belongs to the detail text, never to the icon.
+  let selected;
+  let bestCode = -Infinity;
+  for (const row of day.rows) {
+    const code = displayWeatherCode(row);
+    if (!Number.isFinite(code)) continue;
+    if (
+      code > bestCode ||
+      (code === bestCode &&
+        (row.precipitation_probability ?? -1) >
+          (selected.precipitation_probability ?? -1))
+    ) {
+      selected = row;
+      bestCode = code;
+    }
+  }
+  // Day summaries should not use the night icon if a night hour wins.
+  return { ...selected, is_day: 1 };
 }

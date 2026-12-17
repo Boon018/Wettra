@@ -1,7 +1,7 @@
 {
   "name": "wettra",
   "version": "1.6.5",
-  "buildNumber": 2,
+  "buildNumber": 3,
   "private": true,
   "description": "Local-first weather application for Austria",
   "type": "module",
