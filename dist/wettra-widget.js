@@ -186,7 +186,7 @@ function consensus(base, models, now = Date.now() / 1e3) {
 
 // src/weather/conditions.js
 var ordinaryRain = /* @__PURE__ */ new Set([51, 53, 55, 61, 63, 65, 80, 81, 82]);
-var forecastPrecipitation = (code) => Number.isFinite(code) && code > 48 && code <= 86;
+var forecastPrecipitation = (code) => Number.isFinite(code) && code > 48;
 function displayWeatherCode(row = {}) {
   const {
     weather_code: code,

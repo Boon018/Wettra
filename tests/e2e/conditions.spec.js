@@ -1,6 +1,10 @@
 import {test,expect} from '@playwright/test';
 import {providers} from './fixtures.js';
 for(const [name,amount,probability,current,expected,code=61] of [
+  ['thunderstorm at zero percent',0,0,'⛈️','☁️',95],
+  ['hail at 16 percent',0,16,'⛈️','☁️',96],
+  ['heavy hail at 50 percent',1,50,'⛈️','☁️',99],
+  ['heavy hail at 51 percent',1,51,'⛈️','⛈️',99],
   ['freezing rain at midnight',0,0,'🌧️','☁️',66],
   ['freezing rain at 16 percent',0,16,'🌧️','☁️',67],
   ['freezing drizzle at 50 percent',0,50,'🌦️','☁️',56],

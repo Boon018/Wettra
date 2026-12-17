@@ -12,7 +12,7 @@
       name="description"
       content="Privates, lokales Wetter für Österreich. Prognosen, Modellvergleiche und Wetterrückblick."
     />
-    <meta name="wettra-version" content="1.6.5.b1" />
+    <meta name="wettra-version" content="1.6.5.b2" />
     <title>Wettra</title>
     <style>
       :root {
@@ -698,12 +698,12 @@ label {
 #locationHelp details { margin: 16px 0; }
 
     </style>
-  <meta name="wettra-build" content="0056af3d668d"></head>
+  <meta name="wettra-build" content="88c3d99dbe99"></head>
   <body data-theme="auto">
     <header>
       <div>
         <div class="brand">
-          Wettra <span class="small">v1.6.5.b1</span>
+          Wettra <span class="small">v1.6.5.b2</span>
         </div>
         <h1 id="locationTitle">Graz</h1>
       </div>
@@ -1884,7 +1884,7 @@ label {
 
   // src/weather/conditions.js
   var ordinaryRain = /* @__PURE__ */ new Set([51, 53, 55, 61, 63, 65, 80, 81, 82]);
-  var forecastPrecipitation = (code) => Number.isFinite(code) && code > 48 && code <= 86;
+  var forecastPrecipitation = (code) => Number.isFinite(code) && code > 48;
   function displayWeatherCode(row = {}) {
     const {
       weather_code: code,
@@ -3490,7 +3490,7 @@ label {
   }
 
   // src/app/version.js
-  var APP_VERSION = false ? "development" : "1.6.5.b1";
+  var APP_VERSION = false ? "development" : "1.6.5.b2";
 
   // src/weather/widgetConfig.js
   var WIDGET_DEFAULT = { name: "Graz", latitude: 47.0707, longitude: 15.4395, timezone: "Europe/Vienna" };

@@ -37,7 +37,7 @@ for (const patch of [
 ])
   assert.equal(displayWeatherCode({ ...dry, ...patch }), 61);
 for (const weather_code of [
-  0, 3, 45, 48, 95, 96, 99,
+  0, 3, 45, 48,
 ])
   assert.equal(displayWeatherCode({ ...dry, weather_code }), weather_code);
 const current = { ...dry, time: 10000, precipitation: 0.2 };
@@ -59,7 +59,7 @@ assert.equal(
   ),
   61,
 );
-for (const weather_code of [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 71, 73, 75, 77, 85, 86]) {
+for (const weather_code of [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 71, 73, 75, 77, 85, 86, 95, 96, 99]) {
   for (const probability of [0, 11, 16, 22, 40, 50, 50.4, 50.5, 51, 90]) {
     for (const precipitation of [0, 0.05, 1, 2, null]) {
       const row = { ...dry, weather_code, precipitation, precipitation_probability: probability };
@@ -71,7 +71,7 @@ for (const weather_code of [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 
     }
   }
 }
-for (const weather_code of [71, 73, 75, 77, 85, 86]) {
+for (const weather_code of [71, 73, 75, 77, 85, 86, 95, 96, 99]) {
   assert.equal(displayWeatherCode({ ...dry, weather_code, isCurrentEstimate: true }), weather_code);
   assert.equal(displayWeatherCode({ ...dry, weather_code, precipitation_probability: null }), weather_code);
 }

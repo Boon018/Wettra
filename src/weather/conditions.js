@@ -1,10 +1,10 @@
 // Display policy only: preserve raw provider codes and forecast quantities.
 // 0.05 mm is the boundary at which the default one-decimal display becomes 0.1.
 const ordinaryRain = new Set([51, 53, 55, 61, 63, 65, 80, 81, 82]);
-// Match all drizzle, rain and snow icons in conditionLabel, including
-// freezing precipitation. Fog and thunderstorms retain their own symbols.
+// All icons above fog in conditionLabel depict precipitation, including
+// thunderstorms (95) and thunderstorms with hail (96, 99).
 const forecastPrecipitation = (code) =>
-  Number.isFinite(code) && code > 48 && code <= 86;
+  Number.isFinite(code) && code > 48;
 export function displayWeatherCode(row = {}) {
   const {
     weather_code: code,
