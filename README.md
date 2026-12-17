@@ -1,4 +1,6 @@
-# Wettra 1.6.5
+# Wettra 1.6.5.b1
+
+Bei Fehlerkorrekturen nur `buildNumber` in `package.json` erhöhen (b1, b2, …). Bei neuen Funktionen oder größeren Überarbeitungen die Version erhöhen und `buildNumber` auf 0 setzen.
 
 [Wettra öffnen](https://boon018.github.io/Wettra/) · [Eigenständige HTML-Datei](https://boon018.github.io/Wettra/standalone.html) · [Scriptable-Widget einrichten](https://boon018.github.io/Wettra/widget.html)
 
