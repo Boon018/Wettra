@@ -650,6 +650,33 @@ label {
 .nowrap {
   white-space: nowrap;
 }
+/* Let long German labels share the available width on compact screens. */
+@media (max-width: 420px) {
+  nav button {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 11px;
+    white-space: normal;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  .card {
+    overflow-wrap: anywhere;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+  }
+  .sectionhead {
+    flex-wrap: wrap;
+  }
+  .sectionhead .pill {
+    margin-top: 0;
+  }
+  .stack > button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
 @media (min-width: 760px) {
   .weather-columns {
     display: grid;
@@ -700,7 +727,7 @@ label {
 #locationHelp details { margin: 16px 0; }
 
     </style>
-  <meta name="wettra-build" content="23151c9c9720"></head>
+  <meta name="wettra-build" content="7acd533e5ea2"></head>
   <body data-theme="auto">
     <header>
       <div>
