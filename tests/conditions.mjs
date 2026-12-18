@@ -124,3 +124,23 @@ for (const probability of [16, 50, 50.4, 50.5, 51]) {
   assert.equal(icon.precipitation_probability, expected.precipitation_probability);
   assert.equal(day.prob, 70);
 }
+
+const wetCloud = { ...cloudy, precipitation: 0.4, temperature_2m: 6, precipitation_probability: 53 };
+const { forecastCondition } = await import('../src/weather/conditionLabel.js');
+for (const weather_code of [0, 1, 2, 3, 45, 48, null]) {
+  const row = { ...wetCloud, weather_code, cloud_cover: null };
+  assert.deepEqual(forecastCondition(row), ['🌧️', 'Rain']);
+  assert.equal(displayWeatherCode({...row, precipitation_probability: 50}), weather_code);
+}
+for (const precipitation of [0, 0.049, null, NaN])
+  assert.equal(displayWeatherCode({...wetCloud, precipitation}), 3);
+assert.equal(displayWeatherCode({...wetCloud, precipitation: 0.05}), 61);
+assert.equal(displayWeatherCode({...wetCloud, snowfall: 0.2}), 71);
+assert.equal(displayWeatherCode({...wetCloud, temperature_2m: -2}), 71);
+assert.equal(displayWeatherCode({...wetCloud, temperature_2m: -2, rain: 0.1}), 61);
+assert.equal(displayWeatherCode({...wetCloud, isCurrentEstimate: true}), 3);
+assert.equal(displayWeatherCode({...wetCloud, precipitation_probability: null}), 3);
+assert.equal(displayWeatherCode(dailyDisplayRow(daily([
+  {...wetCloud, precipitation_probability:48, precipitation:1.9},
+  {...cloudy, time:dayStart+7200}
+])[0])), 3);

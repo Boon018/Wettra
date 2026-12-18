@@ -17,7 +17,7 @@ export function condition(c, day = 1) {
 export function forecastCondition(row = {}) {
   const code = displayWeatherCode(row);
   if (
-    code !== row.weather_code &&
+    code === 3 && code !== row.weather_code &&
     (!finite(row.cloud_cover) || row.cloud_cover < 0 || row.cloud_cover > 100)
   )
     return ["☁️", "Mostly dry"];

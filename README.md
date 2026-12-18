@@ -1,4 +1,4 @@
-# Wettra 1.6.5.b3
+# Wettra 1.6.5.b4
 
 Bei Fehlerkorrekturen nur `buildNumber` in `package.json` erhöhen (b1, b2, …). Bei neuen Funktionen oder größeren Überarbeitungen die Version erhöhen und `buildNumber` auf 0 setzen.
 

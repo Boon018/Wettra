@@ -194,12 +194,18 @@ function displayWeatherCode(row = {}) {
     precipitation_probability: probability,
     cloud_cover: cloud
   } = row;
-  if (!(row.isCurrentEstimate ? ordinaryRain.has(code) : forecastPrecipitation(code)) || !Number.isFinite(probability) || probability < 0 || probability > 100)
+  if (!Number.isFinite(probability) || probability < 0 || probability > 100)
     return code;
   if (row.isCurrentEstimate) {
-    if (!Number.isFinite(amount) || amount < 0 || amount >= 0.05 || probability >= 40)
+    if (!ordinaryRain.has(code) || !Number.isFinite(amount) || amount < 0 || amount >= 0.05 || probability >= 40)
       return code;
   } else if (Math.round(probability) > 50) {
+    if (forecastPrecipitation(code) || !Number.isFinite(amount) || amount < 0.05)
+      return code;
+    if (row.snowfall > 0) return 71;
+    if (row.rain > 0) return 61;
+    return Number.isFinite(row.temperature_2m) && row.temperature_2m <= 0 ? 71 : 61;
+  } else if (!forecastPrecipitation(code)) {
     return code;
   }
   if (!Number.isFinite(cloud) || cloud < 0 || cloud > 100) return 3;
@@ -348,7 +354,7 @@ function condition(c, day = 1) {
 }
 function forecastCondition(row = {}) {
   const code = displayWeatherCode(row);
-  if (code !== row.weather_code && (!finite3(row.cloud_cover) || row.cloud_cover < 0 || row.cloud_cover > 100))
+  if (code === 3 && code !== row.weather_code && (!finite3(row.cloud_cover) || row.cloud_cover < 0 || row.cloud_cover > 100))
     return ["\u2601\uFE0F", "Mostly dry"];
   return condition(code, row.is_day);
 }

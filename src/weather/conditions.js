@@ -12,20 +12,22 @@ export function displayWeatherCode(row = {}) {
     precipitation_probability: probability,
     cloud_cover: cloud,
   } = row;
-  if (
-    !(row.isCurrentEstimate ? ordinaryRain.has(code) : forecastPrecipitation(code)) ||
-    !Number.isFinite(probability) ||
-    probability < 0 ||
-    probability > 100
-  )
+  if (!Number.isFinite(probability) || probability < 0 || probability > 100)
     return code;
-  // Current estimates have their own precipitation interval. Keep the
-  // existing dry-interval filter separate from the forecast policy.
   if (row.isCurrentEstimate) {
-    if (!Number.isFinite(amount) || amount < 0 || amount >= 0.05 || probability >= 40)
+    // Current estimates describe their own observation interval.
+    if (!ordinaryRain.has(code) || !Number.isFinite(amount) ||
+        amount < 0 || amount >= 0.05 || probability >= 40)
       return code;
   } else if (Math.round(probability) > 50) {
-    // Match the whole percentage shown in the hourly and daily views.
+    // The consensus amount can disagree with the provider's sky code.
+    // Keep explicit precipitation types. Infer only from this hour.
+    if (forecastPrecipitation(code) || !Number.isFinite(amount) || amount < 0.05)
+      return code;
+    if (row.snowfall > 0) return 71;
+    if (row.rain > 0) return 61;
+    return Number.isFinite(row.temperature_2m) && row.temperature_2m <= 0 ? 71 : 61;
+  } else if (!forecastPrecipitation(code)) {
     return code;
   }
   // Missing cloud cover must not be interpreted as a clear sky.

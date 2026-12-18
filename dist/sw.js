@@ -1,5 +1,5 @@
 // Optional app shell only. No weather, radar, geocoding or personal data caching.
-const CACHE = "alpen-shell-1.6.5.b3-f4e351ec9b5f"; // replaced with version + content digest by build
+const CACHE = "alpen-shell-1.6.5.b4-ab7a6f047559"; // replaced with version + content digest by build
 const root = new URL("./", self.registration.scope);
 const shell = new URL("./index.html", root).href;
 self.addEventListener("install", (event) =>
