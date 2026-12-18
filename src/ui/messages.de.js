@@ -1,9 +1,24 @@
 // Stable message keys for the German interface.
 export default {
-  "verification.weights": "Vorläufig: C-LAEF erhält im Alpenraum 75 % für die ersten 48 Stunden. Fehlende Werte werden durch die verfügbaren Modelle ersetzt. Ab 48 Stunden gelten die bisherigen Gewichte.",
+  "prob.title": "Chance auf Niederschlag · nächste 24 Stunden",
+  "prob.method": "Für mehr als 0,1 mm pro Stunde gilt der Mittelwert der verfügbaren Wahrscheinlichkeiten von ICON, ECMWF und GFS. C-LAEF beeinflusst hier nur die Menge. * Best Match füllt Stunden ohne Ensemblewerte.",
+  "prob.hour": "Chance auf Niederschlag",
+  "prob.one": "Diese Stunde · 1 Ensemble",
+  "prob.many": "Diese Stunde · {count} Ensembles",
+  "prob.missing": "Keine Wahrscheinlichkeit verfügbar",
+  "prob.fallback": "Diese Stunde · Ersatzwert von Best Match",
+  "prob.note": "Pro Stunde wird der Mittelwert der verfügbaren Ensemble-Wahrscheinlichkeiten angezeigt. Best Match füllt Lücken. Bei bekannter Wahrscheinlichkeit erscheinen Niederschlagssymbole erst über 50 %.",
+  "prob.other": "Best Match liefert aktuelle Bedingungen, Wettercodes, gefühlte Temperatur, Luftfeuchtigkeit, Windrichtung, Regen- und Schneeanteile, UV und Sichtweite. Prognosesymbole berücksichtigen auch die stündliche Wahrscheinlichkeit und Menge.",
+  "prob.blend": "Wettra",
+  "prob.model": "Modell",
+  "prob.score": "Brier-Score",
+  "prob.paired": "Wettra in denselben Stunden",
+  "prob.explain": "Kleinere Werte sind besser. Null bedeutet fehlerfreie Prognosen. Der Wert misst den mittleren quadratischen Fehler für mehr als 0,1 mm pro Stunde im Vergleich zur ERA5-Reanalyse. Vergleiche jedes Modell mit Wettra in denselben Stunden. Die Wettra-Zeile umfasst alle Stunden mit Ensemblewerten aus beiden Zeiträumen. Best Match dient zum Vergleich. Stunden mit ausschließlich Best Match bleiben außen vor.",
+  "verification.retention": "Momentaufnahmen für diesen Ort. Bei Nutzung der App höchstens eine alle sechs Stunden für 98 Tage. Jede enthält 48 Stunden Wetterwerte und bis zu 16 Tage stündliche Niederschlagswahrscheinlichkeiten.",
+  "verification.wait": "Für die ERA5-Auswertung werden mindestens neun Tage alte Prognosen benötigt. Für die Wahrscheinlichkeit zählen verfügbare Ensembles. Für den C-LAEF-Vergleich sind alle vier Modelle erforderlich.",
+
+  "verification.weights": "Für Mengen, Temperatur, Wind, Druck und Bewölkung erhält C-LAEF vorläufig im Alpenraum 75 % für die ersten 48 Stunden. Fehlende Werte werden durch die verfügbaren Modelle ersetzt. Ab 48 Stunden gelten die bisherigen Gewichte.",
   "verification.weightDetails": "Bis 48 h: C-LAEF 75 %, ICON 12,5 %, ECMWF 7,5 %, GFS 5 %. Ohne C-LAEF: ICON 50 %, ECMWF 30 %, GFS 20 %. Ab 48 h: ICON 40 % (ab 120 h: 25 %), ECMWF 45 %, GFS 30 %, jeweils normalisiert. Bei Niederschlag und Böen entspricht der gewichtete Median mit 75 % dem C-LAEF-Wert. Diese Einstellung ist noch nicht durch unsere Auswertung bestätigt.",
-  "verification.retention": "Momentaufnahmen für diesen Ort. Höchstens eine je sechs Stunden, mit den nächsten 48 Stunden. Aufbewahrung: 98 Tage, bis zu 392 Einträge. Sammlung nur bei Nutzung der App. Für langfristige Vergleiche regelmäßig lokale Daten exportieren.",
-  "verification.wait": "Für die ERA5-Auswertung werden mindestens neun Tage alte Prognosen benötigt. C-LAEF, ICON, ECMWF und GFS müssen je Messgröße gleichzeitig vorliegen. Die Gewichtung bleibt vorläufig bei 75 %.",
   "verification.loading": "Gespeicherte Prognosen werden mit ERA5 verglichen …",
   "verification.method": "Explorativer Vergleich mit ERA5-Näherung, keine unabhängigen Stationsmessungen. Gleiche Stunden für alle Varianten; Zeiträume ab Abrufzeit, nicht Modellstart. Ein Wert je UTC-Stunde, Zeitraum und Messgröße. Einheiten im metrischen System. 0 % = bisheriger Konsens, 100 % = C-LAEF allein. Keine automatische Gewichtsanpassung.",
   "verification.split": "Spätere Prüfdaten ab {date} (UTC). Bis zu 30 Referenztage pro Auswertung. Nicht geladene Tage: {failed}. Benachbarte Stunden sind keine unabhängigen Stichproben.",
@@ -167,7 +182,7 @@ export default {
   "legacy:Thunderstorm with hail": "Gewitter mit Hagel",
   "legacy:Unknown": "Unbekannt",
   "legacy:Sky": "Himmel",
-  "legacy:Rain %": "Regen %",
+  "legacy:Precip. %": "Nied. %",
   "legacy:Precip. / h": "Niederschlag / h",
   "legacy:Rain / h": "Regen / h",
   "legacy:Snow cm": "Schnee cm",
@@ -262,8 +277,6 @@ export default {
   "legacy:No data for this variable": "Keine Daten für diesen Wert",
   "legacy:Radar could not load. The map is still usable; try again later. Existing frames may be old.":
     "Radar konnte nicht geladen werden. Die Karte bleibt nutzbar; versuche es später erneut. Vorhandene Bilder können veraltet sein.",
-  "legacy:Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.":
-    "Temperatur und Niederschlagsmenge: Modellkonsens. Niederschlagswahrscheinlichkeit: Open-Meteo Best Match. Bei höchstens 50 % zeigen Stunden- und Tagesprognosen die Bewölkung anstelle von Regen, Nieselregen, Schnee oder Schauern.",
   "legacy:Delete ": "Löschen: ",
   "legacy:Erase all Wettra settings, locations, cached weather and local scores?":
     "Alle Wettra-Einstellungen, Orte, Wetterdaten und lokalen Bewertungen löschen?",
@@ -297,8 +310,6 @@ export default {
     "ICON erhält in den ersten 48 Stunden den größten Einfluss. Für längere Zeiträume wird ECMWF stärker gewichtet. Fehlt ein Modell oder Wetterwert, werden die übrigen Gewichte neu normiert.",
   "legacy:Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.":
     "Temperatur, Luftdruck, Windgeschwindigkeit und Bewölkung verwenden nach Vorlaufzeit gewichtete Mittelwerte. Für stündlichen Niederschlag und Böen werden gewichtete Mediane genutzt, um Ausreißer einzelner Modelle zu begrenzen. Extreme können dabei untergehen; beachte bei Gefahren die offiziellen Warnungen.",
-  "legacy:Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.":
-    "Niederschlagswahrscheinlichkeit, Wettersymbole, gefühlte Temperatur, Luftfeuchtigkeit, Windrichtung, Regen-/Schneeaufteilung, UV und Sichtweite stammen von Best Match. Diese Werte werden nicht aus dem Modellkonsens berechnet und können davon abweichen. Das aktuelle Wetter ist eine Modellschätzung von Best Match, keine Stationsmessung.",
   "legacy:Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.":
     "Best Match zählt nie als zusätzliche Stimme im Konsens. Fehlt ein Wert bei allen explizit ausgewählten Modellen, ergänzt Best Match die Lücke. Tagesmengen sowie Höchst- und Tiefstwerte werden aus dem Stundenkonsens berechnet; die tägliche Niederschlagswahrscheinlichkeit ist der höchste Stundenwert.",
   "legacy:Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.":

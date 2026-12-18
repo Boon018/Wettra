@@ -1,3 +1,4 @@
+import { chanceHours } from "./probabilityJournal.js";
 import { key, time, esc, fmt, $, dateKey, finite } from "../ui/format.js";
 import { Store } from "../storage/storage.js";
 import { CORE } from "../api/openMeteo.js";
@@ -23,12 +24,12 @@ export function readSnapshots(l) {
     ).values(),
   ];
 }
-export function saveSnapshots(l, models, issued) {
+export function saveSnapshots(l, models, issued, base) {
   const k = "journal:" + key(l),
     old = Store.get(k, []);
   if (old.some((x) => x.bucket === Math.floor(issued / 21600000))) return;
   // Compact only new records. Legacy records remain readable without migration.
-  const next = [...old, snapshot(models, issued)]
+  const next = [...old, snapshot(models, issued, base)]
     .filter((x) => x.issued > issued - JOURNAL_DAYS * 86400000)
     .slice(-JOURNAL_LIMIT);
   return Store.set(k, next);
@@ -83,13 +84,17 @@ export async function score() {
     seq === state.seq &&
     state.view === "models" &&
     $("scoreMessage") === target;
-  const dates = [
-    ...new Set(
-      eligible.flatMap((s) =>
-        s.models.flatMap((m) => m.rows.map((r) => dateKey(unpackRow(r).time))),
-      ),
-    ),
-  ].sort();
+  // Long-range targets mature later than the original 48-hour journal.
+  // Never query future dates or let them displace mature reference days.
+  const cutoff = Date.now() / 1000 - 7 * 86400;
+  const times = new Set();
+  for (const s of eligible) {
+    for (const m of s.models)
+      for (const row of m.rows) times.add(unpackRow(row).time);
+    for (const { time } of chanceHours(s)) times.add(time);
+  }
+  const dates = [...new Set([...times].filter(time => time <= cutoff)
+    .map(time => dateKey(time)))].sort();
   const observations = [];
   // Bounded per invocation; cached dates are reused. The selected window is explicit.
   const selected = dates.slice(-30);
@@ -103,7 +108,7 @@ export async function score() {
     }
   }
   if (!current()) return;
-  const out = evaluate(eligible, observations);
+  const out = evaluate(eligible, observations.filter(row => row.time <= cutoff));
   out.failedDays = failedDays;
   out.requestedDays = selected.length;
   Store.set("verification:" + key(l), out);

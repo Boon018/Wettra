@@ -411,6 +411,8 @@ h1 {
   overflow-wrap: anywhere;
 }
 .metric .label {
+  hyphens: auto;
+  overflow-wrap: anywhere;
   font-size: 14px;
   color: var(--muted);
 }

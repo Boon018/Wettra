@@ -71,7 +71,7 @@ export function tableHTML(rows) {
   const cols = [
     ["temperature_2m", "Temp"],
     ["apparent_temperature", "Feels"],
-    ["precipitation_probability", "Rain %"],
+    ["precipitation_probability", "Precip. %"],
     ["precipitation", "Precip. / h"],
     ["rain", "Rain / h"],
     ["snowfall", "Snow cm"],

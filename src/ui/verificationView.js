@@ -1,3 +1,4 @@
+import { brierHTML } from "./probabilityView.js";
 import { t } from "./i18n.js";
 import { esc, fmt } from "./format.js";
 import { HORIZONS, METRICS, SHARES } from "../weather/verification.js";
@@ -14,6 +15,8 @@ export function verificationHTML(result) {
       }),
     ) +
     "</p>";
+  const probability = brierHTML(result.brier);
+  html = probability + html;
   let count = 0;
   for (const band of HORIZONS)
     for (const [i, metric] of METRICS.entries()) {
@@ -72,5 +75,5 @@ export function verificationHTML(result) {
         html += "</tbody></table></div>";
       }
     }
-  return html + (count ? "" : "<p>" + esc(t("verification.noPairs")) + "</p>");
+  return html + (count || probability ? "" : "<p>" + esc(t("verification.noPairs")) + "</p>");
 }

@@ -64,8 +64,8 @@ for (const family of ['small','medium','large','extraLarge']) for (const fail of
  await vm.runInNewContext('(async()=>{'+code+'})()',context);
  assert.ok(rendered && complete);assert.ok(texts.some(t=>t.text.includes(fail?'Wetter nicht verfügbar':'Graz')));
  if (family==='medium' && !fail) {
-   assert.ok(texts.some(t=>t.text==='Bedeckt · 30 % Regen'), 'medium header combines sky and rain chance');
-   assert.ok(texts.some(t=>t.text.includes('Open-Meteo · Widget 0.2.0')), 'medium footer combines date/time and provider');
+   assert.ok(texts.some(t=>t.text==='Bedeckt · 30 % Nied.'), 'medium header combines sky and rain chance');
+   assert.ok(texts.some(t=>t.text.includes('Open-Meteo · Widget 0.3.0')), 'medium footer combines date/time and provider');
    assert.ok(texts.some(t=>t.font?.size===20), 'medium hourly weather symbols use the larger font');
    assert.ok(texts.some(t=>t.font?.size===13), 'medium hourly temperatures have their own readable row');
  }

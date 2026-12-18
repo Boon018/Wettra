@@ -1,9 +1,24 @@
 // Stable message keys for the English interface.
 export default {
-  "verification.weights": "Provisional: C-LAEF receives 75% in the Alpine region for the first 48 hours. Available models fill missing values. Previous weights apply from 48 hours.",
+  "prob.title": "Precipitation chance · next 24 hours",
+  "prob.method": "Each hour uses the average of available ICON, ECMWF and GFS probabilities for more than 0.1 mm. C-LAEF contributes to amounts only here. * Best Match fills hours with no ensemble values.",
+  "prob.hour": "Precipitation chance",
+  "prob.one": "This hour · 1 ensemble",
+  "prob.many": "This hour · {count} ensembles",
+  "prob.missing": "No probability available",
+  "prob.fallback": "This hour · Best Match fallback",
+  "prob.note": "Hourly percentages average the available ensembles. Best Match fills gaps. Precipitation icons appear above 50% when a probability is available.",
+  "prob.other": "Best Match provides current conditions, weather codes, feels-like temperature, humidity, wind direction, rain and snow split, UV and visibility. Forecast icons also use the hourly probability and amount.",
+  "prob.blend": "Wettra",
+  "prob.model": "Model",
+  "prob.score": "Brier score",
+  "prob.paired": "Wettra on same hours",
+  "prob.explain": "Lower is better. Zero means perfect forecasts. Each score is the mean squared error for more than 0.1 mm in an hour against ERA5 reanalysis. Compare each model with Wettra on the same hours. Wettra’s own row covers all hours with ensemble data across both periods. Best Match is a benchmark. Hours with only Best Match are excluded.",
+  "verification.retention": "snapshots for this location. Up to one every six hours for 98 days. Each stores 48 hours of physical variables and up to 16 days of hourly precipitation probabilities while you use the app.",
+  "verification.wait": "ERA5 evaluation needs forecasts saved at least nine days ago. Probability scores use available ensembles. The C-LAEF comparison requires all four models.",
+
+  "verification.weights": "For amounts, temperature, wind, pressure and cloud cover, C-LAEF provisionally receives 75% in the Alpine region for the first 48 hours. Available models fill missing values. Previous weights apply from 48 hours.",
   "verification.weightDetails": "Before 48 h: C-LAEF 75%, ICON 12.5%, ECMWF 7.5%, GFS 5%. Without C-LAEF: ICON 50%, ECMWF 30%, GFS 20%. From 48 h: ICON 40% (from 120 h: 25%), ECMWF 45%, GFS 30%, normalized. With a 75% weight, the precipitation and gust weighted medians equal C-LAEF. Our evaluation has not yet validated this setting.",
-  "verification.retention": "snapshots for this location. At most one every six hours, retaining the next 48 hours. Retention: 98 days, up to 392 records. Collected only while using the app. Export local data regularly for long-term comparisons.",
-  "verification.wait": "ERA5 evaluation needs forecasts saved at least nine days ago. C-LAEF, ICON, ECMWF and GFS must all have the variable being compared. The provisional weight remains 75%.",
   "verification.loading": "Comparing saved forecasts with ERA5…",
   "verification.method": "Exploratory ERA5 proxy comparison, not independent station measurements. Matched hours for all candidates; horizons measured from retrieval, not model initialization. One value per UTC hour, horizon and variable. Metric units. 0% = previous consensus, 100% = C-LAEF alone. No automatic weight changes.",
   "verification.split": "Later validation data from {date} (UTC). Up to 30 reference days per evaluation. Failed days: {failed}. Adjacent hours are not independent samples.",
@@ -166,7 +181,7 @@ export default {
   "legacy:Thunderstorm with hail": "Thunderstorm with hail",
   "legacy:Unknown": "Unknown",
   "legacy:Sky": "Sky",
-  "legacy:Rain %": "Rain %",
+  "legacy:Precip. %": "Precip. %",
   "legacy:Precip. / h": "Precip. / h",
   "legacy:Rain / h": "Rain / h",
   "legacy:Snow cm": "Snow cm",
@@ -261,8 +276,6 @@ export default {
   "legacy:No data for this variable": "No data for this variable",
   "legacy:Radar could not load. The map is still usable; try again later. Existing frames may be old.":
     "Radar could not load. The map is still usable; try again later. Existing frames may be old.",
-  "legacy:Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.":
-    "Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.",
   "legacy:Delete ": "Delete ",
   "legacy:Erase all Wettra settings, locations, cached weather and local scores?":
     "Erase all Wettra settings, locations, cached weather and local scores?",
@@ -296,8 +309,6 @@ export default {
     "ICON gets the most influence in the first 48 hours. ECMWF takes the lead farther out. We renormalize weights whenever a model or variable is missing.",
   "legacy:Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.":
     "Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.",
-  "legacy:Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.":
-    "Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.",
   "legacy:Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.":
     "Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.",
   "legacy:Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.":

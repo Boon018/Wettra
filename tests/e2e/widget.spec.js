@@ -45,5 +45,5 @@ test('installer copies the bundled script without executing it',async({page})=>{
   await page.goto('./widget.html');
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{window.copiedWidget=t}}}));
   await page.locator('#copy').click();await expect(page.locator('#status')).toContainText('Kopiert');
-  expect(await page.evaluate(()=>window.copiedWidget.startsWith('// Wettra Widget 0.2.0'))).toBe(true);
+  expect(await page.evaluate(()=>window.copiedWidget.startsWith('// Wettra Widget 0.3.0'))).toBe(true);
 });

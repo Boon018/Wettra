@@ -1,3 +1,4 @@
+import { combineChance } from "./probability.js";
 import { CORE, CLAEF } from "../api/forecastSpec.js";
 const finite = Number.isFinite;
 export function weightedMedian(a) {
@@ -45,6 +46,10 @@ export function consensus(base, models, now = Date.now() / 1000) {
         contributors: 0,
         tempSpread: null,
       };
+      const chances = Object.fromEntries(
+        maps.map(({ id, map }) => [id, map.get(t)?.precipitation_probability]),
+      );
+      Object.assign(out, combineChance(chances, out.precipitation_probability));
       for (const k of CORE) {
         const a = maps
           .map((m) => ({

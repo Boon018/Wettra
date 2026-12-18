@@ -1,3 +1,4 @@
+import { chanceSource, chanceText } from "./probabilityView.js";
 import { nowcastCard } from "./nowcastView.js";
 import { state, settings } from "../app/state.js";
 import { t } from "./i18n.js";
@@ -58,7 +59,7 @@ export function weatherView() {
       : "Hourly consensus estimate") +
     '</div></section><section class="card"><div class="sectionhead"><h2>Next 24 hours</h2><button data-view="hourly">Details</button></div>' +
     hourstrip(rs.slice(0, 24)) +
-    "<small>Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.</small></section>" +
+    "<small>" + t("prob.note") + "</small></section>" +
     nowcastCard() +
     warningsCard() +
     '<section class="card radar-entry"><div class="sectionhead"><h2>Weather radar</h2></div>' +
@@ -84,8 +85,8 @@ export function weatherView() {
           "</span> " +
           temp(d.high) +
           '</span></summary><div class="dayextra"><p>Precipitation chance ' +
-          fmt(d.prob) +
-          "% · Wind " +
+          chanceText(d.prob) +
+          " · Wind " +
           wind(d.wind) +
           " · Gusts " +
           wind(d.gust) +
@@ -100,8 +101,8 @@ export function weatherView() {
     '</section></div></div><section class="card"><div class="sectionhead"><h2>At a glance</h2><small>Current model / nearest hour</small></div><div class="grid">' +
     metric(
       "Precipitation chance",
-      fmt(h.precipitation_probability) + "%",
-      "This hour · Best Match",
+      chanceText(h.precipitation_probability),
+      chanceSource(h),
     ) +
     metric(
       "Hourly precipitation",

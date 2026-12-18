@@ -33,6 +33,7 @@ export async function loadWeather(force = false) {
   loadNowcast(l, force);
   if (
     cache &&
+    cache.rows[0]?.probabilitySources != null &&
     !force &&
     Date.now() - cache.savedAt < settings.refresh * 60000
   ) {
@@ -92,7 +93,7 @@ export async function loadWeather(force = false) {
   state.data.rows = consensus(base, models);
   Store.set("forecast:" + key(l), state.data);
   prune("forecast:", 8);
-  saveSnapshots(l, models, state.data.savedAt);
+  saveSnapshots(l, models, state.data.savedAt, base);
   if (state.data.failures.length)
     state.error = {
       key: "forecast.partial",

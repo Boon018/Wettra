@@ -1,3 +1,4 @@
+import { packChances, brierScores } from "./probabilityJournal.js";
 import { MODELS, CLAEF, CORE } from "../api/forecastSpec.js";
 import { weight, weightedMedian } from "./core.js";
 export const METRICS = [
@@ -14,11 +15,12 @@ export const unpackRow = (r) =>
   Array.isArray(r)
     ? Object.fromEntries(["time", ...CORE].map((k, i) => [k, r[i] ?? null]))
     : r;
-export function snapshot(models, issued) {
+export function snapshot(models, issued, base) {
   return {
     schema: 2,
     bucket: Math.floor(issued / 21600000),
     issued,
+    probabilities: packChances(base ? [...models, base] : models, issued),
     models: models.map((m) => ({
       id: m.id,
       rows: m.rows
@@ -161,5 +163,6 @@ export function evaluate(
       }
     }
   }
+  result.brier = brierScores(ordered, obs);
   return result;
 }

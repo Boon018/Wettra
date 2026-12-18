@@ -1,3 +1,4 @@
+import { chanceText, chanceTable } from "./probabilityView.js";
 import { CLAEF, regionalLocation } from "../api/forecastSpec.js";
 import { t } from "./i18n.js";
 import { state } from "../app/state.js";
@@ -40,6 +41,7 @@ export function modelView() {
           metric("Next hour", temp(r?.temperature_2m)) +
           metric("Precipitation", rain(r?.precipitation)) +
           metric("Wind", wind(r?.wind_speed_10m)) +
+          (m.regional ? "" : metric(t("prob.hour"), chanceText(r?.precipitation_probability))) +
           '</div><p class="footnote">Retrieved ' +
           (d ? time(d.savedAt / 1000) : "—") +
           (m.regional
@@ -48,6 +50,7 @@ export function modelView() {
         );
       })
       .join("") +
+    (d ? chanceTable(d, upcoming().slice(0, 24)) : "") +
     (d
       ? '<section class="card"><h2>Next 24 hours · temperature</h2><div class="scroll"><table><thead><tr><th>Hour</th>' +
         visibleModels.map((m) => "<th>" + m.name + "</th>").join("") +
@@ -78,7 +81,7 @@ export function modelView() {
           .join("") +
         "</tbody></table></div></section>"
       : "") +
-    '<section class="card stack"><h2>How consensus works</h2><p>Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.</p><p>Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.</p><p>Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.</p><p>' +
+    '<section class="card stack"><h2>How consensus works</h2><p>Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.</p><p>' + t("prob.other") + '</p><p>Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.</p><p>' +
     t("verification.weightDetails") +
     '</p><p class="footnote">Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.</p></section><section class="card stack"><h2>Local forecast journal</h2><p>' +
     snaps.length +

@@ -31,7 +31,7 @@ export async function fetchForecast(location, request, now = Date.now()) {
 export async function getWeather(location, io, now = Date.now(), force = false) {
   let cached;
   try { const value = await io.read(); if (validCache(value, location)) cached = value; } catch {}
-  if (cached && !force && now - cached.savedAt < 30 * 60000) return { ...cached, cached: true };
+  if (cached && cached.rows[0]?.probabilitySources != null && !force && now - cached.savedAt < 30 * 60000) return { ...cached, cached: true };
   try {
     const data = await fetchForecast(location, io.request, now);
     try { await io.write(data); } catch { return { ...data, storageError: true }; }

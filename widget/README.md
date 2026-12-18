@@ -1,4 +1,4 @@
-# Wettra Scriptable-Widget 0.2.0
+# Wettra Scriptable-Widget 0.3.0
 
 Kleines Widget mit aktuellem Wetter; mittleres mit fünf kommenden Stunden; großes zusätzlich mit Tageswerten, stündlichen Regenmengen, Wind und UV-Maximum.
 Keine API-Schlüssel, kein Backend, keine Anmeldung; Scriptable muss installiert sein.
@@ -26,9 +26,9 @@ Neue Parameter enthalten `version:1`, Standortdaten und `temperature` (`celsius`
 
 ## Daten, Datenschutz und Grenzen
 
-Aktuelles Modellwetter: Open-Meteo Best Match. Stündliche Kernvariablen: gleiche ICON/ECMWF/GFS-Gewichtung wie in der PWA. Wahrscheinlichkeit und Wettercode: Best Match. Dieselben Regen-Symbolregeln wie v1.2.6. Fehlende Werte erscheinen als Strich, nicht als 0. Aktuelle Niederschlagsmenge bezieht sich auf das aktuelle Modellintervall, nicht zwingend eine volle Stunde.
+Aktuelles Modellwetter: Open-Meteo Best Match. Stündliche Kernvariablen: gleiche ICON/ECMWF/GFS-Gewichtung wie in der PWA. Stündliche Niederschlagswahrscheinlichkeit aus ICON, ECMWF und GFS mit Best Match als Ersatz. Wettercodes und Symbolregeln wie in der PWA. Fehlende Werte erscheinen als Strich, nicht als 0. Aktuelle Niederschlagsmenge bezieht sich auf das aktuelle Modellintervall, nicht zwingend eine volle Stunde.
 
-Zwei Prognosetage pro Abruf, vier parallele Anfragen, 30 Minuten Cache. iOS entscheidet über tatsächliche Aktualisierung; das Intervall ist nicht garantiert. Wetterdaten bleiben in Scriptables lokalem Library-Verzeichnis (nicht iCloud); der bisherige interne Ordnername „Alpenwetter“ bleibt zur Cache-Kompatibilität erhalten. Die APIs erhalten notwendige Koordinaten. Kein Zugriff auf den PWA-Speicher und keine automatische Synchronisierung. Bei Ausfall bleiben gespeicherte Daten mit Zeitstempel sichtbar. Abgelaufene aktuelle Werte werden nicht als aktuelles Wetter ausgegeben. Erststart ohne Internet zeigt einen Fehlerhinweis.
+Zwei Prognosetage pro Abruf, vier bis fünf parallele Anfragen, 30 Minuten Cache. iOS entscheidet über tatsächliche Aktualisierung; das Intervall ist nicht garantiert. Wetterdaten bleiben in Scriptables lokalem Library-Verzeichnis (nicht iCloud); der bisherige interne Ordnername „Alpenwetter“ bleibt zur Cache-Kompatibilität erhalten. Die APIs erhalten notwendige Koordinaten. Kein Zugriff auf den PWA-Speicher und keine automatische Synchronisierung. Bei Ausfall bleiben gespeicherte Daten mit Zeitstempel sichtbar. Abgelaufene aktuelle Werte werden nicht als aktuelles Wetter ausgegeben. Erststart ohne Internet zeigt einen Fehlerhinweis.
 
 Wetterdaten: [Open-Meteo](https://open-meteo.com/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), DWD/ECMWF/NOAA über Open-Meteo. Nichtkommerzieller Prototyp innerhalb der kostenlosen API-Nutzungsbedingungen. Skript: Wettra-Lizenz, siehe Repository-Lizenz. Kein automatischer Download/Ausführung fremden Update-Codes: Updates durch erneutes Einfügen/Importieren.
 

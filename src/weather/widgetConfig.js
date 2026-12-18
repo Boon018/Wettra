@@ -1,5 +1,5 @@
 // Portable, versioned configuration shared by PWA and Scriptable.
-export const WIDGET_VERSION = '0.2.0';
+export const WIDGET_VERSION = '0.3.0';
 export const WIDGET_DEFAULT = { name: 'Graz', latitude: 47.0707, longitude: 15.4395, timezone: 'Europe/Vienna' };
 export function widgetConfig(value = WIDGET_DEFAULT) {
   const c = typeof value === 'string' ? JSON.parse(value) : value;

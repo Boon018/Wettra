@@ -1,7 +1,7 @@
-// Wettra Widget 0.2.0 · Weather: Open-Meteo (CC BY 4.0)
+// Wettra Widget 0.3.0 · Weather: Open-Meteo (CC BY 4.0)
 // https://open-meteo.com/ · https://boon018.github.io/Wettra/
 // src/weather/widgetConfig.js
-var WIDGET_VERSION = "0.2.0";
+var WIDGET_VERSION = "0.3.0";
 var WIDGET_DEFAULT = { name: "Graz", latitude: 47.0707, longitude: 15.4395, timezone: "Europe/Vienna" };
 function widgetConfig(value2 = WIDGET_DEFAULT) {
   const c = typeof value2 === "string" ? JSON.parse(value2) : value2;
@@ -78,6 +78,7 @@ var MODELS = [
     horizon: 384
   }
 ];
+var PROBABILITY_MODELS = ["icon_seamless", "ecmwf_ifs025", "gfs_seamless"];
 var CLAEF = {
   id: "geosphere_claef_austria",
   name: "GeoSphere C-LAEF",
@@ -96,7 +97,7 @@ function forecastParams(l, model, days = 16) {
     timeformat: "unixtime",
     forecast_days: model === CLAEF.id ? Math.min(days, 3) : days,
     models: model,
-    hourly: (model === "best_match" ? [...CORE, ...EXTRA] : CORE).join(",")
+    hourly: (model === "best_match" ? [...CORE, ...EXTRA] : PROBABILITY_MODELS.includes(model) ? [...CORE, "precipitation_probability"] : CORE).join(",")
   };
   if (model === CLAEF.id) p.forecast_hours = CLAEF.horizon;
   if (model === "best_match") {
@@ -119,6 +120,18 @@ function forecastParams(l, model, days = 16) {
   return p;
 }
 
+// src/weather/probability.js
+function validChance(p) {
+  return Number.isFinite(p) && p >= 0 && p <= 100;
+}
+function combineChance(values, fallback) {
+  const inputs = PROBABILITY_MODELS.map((id) => values[id]).filter(validChance);
+  return {
+    precipitation_probability: inputs.length ? inputs.reduce((sum, p) => sum + p, 0) / inputs.length : validChance(fallback) ? fallback : null,
+    probabilitySources: inputs.length
+  };
+}
+
 // src/weather/normalize.js
 var finite = Number.isFinite;
 function normalize(d) {
@@ -132,6 +145,8 @@ function normalize(d) {
     for (const [k, a] of Object.entries(d.hourly)) {
       if (k !== "time") row[k] = Array.isArray(a) && finite(a[i]) ? a[i] : null;
     }
+    if ("precipitation_probability" in row && (!validChance(row.precipitation_probability) || d.hourly_units?.precipitation_probability != null && d.hourly_units.precipitation_probability !== "%"))
+      row.precipitation_probability = null;
     return row;
   });
 }
@@ -167,6 +182,10 @@ function consensus(base, models, now = Date.now() / 1e3) {
       contributors: 0,
       tempSpread: null
     };
+    const chances = Object.fromEntries(
+      maps.map(({ id, map }) => [id, map.get(t)?.precipitation_probability])
+    );
+    Object.assign(out, combineChance(chances, out.precipitation_probability));
     for (const k of CORE) {
       const a = maps.map((m) => ({
         v: m.map.get(t)?.[k],
@@ -260,7 +279,7 @@ async function getWeather(location, io, now = Date.now(), force = false) {
     if (validCache(value2, location)) cached = value2;
   } catch {
   }
-  if (cached && !force && now - cached.savedAt < 30 * 6e4) return { ...cached, cached: true };
+  if (cached && cached.rows[0]?.probabilitySources != null && !force && now - cached.savedAt < 30 * 6e4) return { ...cached, cached: true };
   try {
     const data = await fetchForecast(location, io.request, now);
     try {
@@ -410,7 +429,7 @@ function renderWidget(data, location, family = "medium") {
   const { current, hours } = widgetRows(data);
   const summary = todaySummary(data, location.timezone);
   const condition2 = forecastCondition(current || {});
-  const chance = Number.isFinite(current?.precipitation_probability) ? value(current.precipitation_probability, " % Regen") : "";
+  const chance = Number.isFinite(current?.precipitation_probability) ? value(current.precipitation_probability, " % Nied.") : "";
   const headline = !small && !large ? [labels[condition2[1]], chance].filter(Boolean).join(" \xB7 ") : "";
   const w = shell(location, small, headline);
   const row = w.addStack();
@@ -420,7 +439,7 @@ function renderWidget(data, location, family = "medium") {
   text(row, temperature(current?.temperature_2m, location), small ? 32 : 36);
   if (small) {
     text(w, labels[condition2[1]], 12, true);
-    text(w, value(current?.precipitation_probability, " % Regen"), 12);
+    text(w, value(current?.precipitation_probability, " % Nied."), 12);
     footer(w, data, location, true);
     return w;
   }

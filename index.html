@@ -12,7 +12,7 @@
       name="description"
       content="Privates, lokales Wetter für Österreich. Prognosen, Modellvergleiche und Wetterrückblick."
     />
-    <meta name="wettra-version" content="1.6.5.b4" />
+    <meta name="wettra-version" content="1.6.6" />
     <title>Wettra</title>
     <style>
       :root {
@@ -428,6 +428,8 @@ h1 {
   overflow-wrap: anywhere;
 }
 .metric .label {
+  hyphens: auto;
+  overflow-wrap: anywhere;
   font-size: 14px;
   color: var(--muted);
 }
@@ -698,12 +700,12 @@ label {
 #locationHelp details { margin: 16px 0; }
 
     </style>
-  <meta name="wettra-build" content="ab7a6f047559"></head>
+  <meta name="wettra-build" content="23151c9c9720"></head>
   <body data-theme="auto">
     <header>
       <div>
         <div class="brand">
-          Wettra <span class="small">v1.6.5.b4</span>
+          Wettra <span class="small">v1.6.6</span>
         </div>
         <h1 id="locationTitle">Graz</h1>
       </div>
@@ -976,6 +978,7 @@ label {
       horizon: 384
     }
   ];
+  var PROBABILITY_MODELS = ["icon_seamless", "ecmwf_ifs025", "gfs_seamless"];
   var CLAEF = {
     id: "geosphere_claef_austria",
     name: "GeoSphere C-LAEF",
@@ -994,7 +997,7 @@ label {
       timeformat: "unixtime",
       forecast_days: model2 === CLAEF.id ? Math.min(days, 3) : days,
       models: model2,
-      hourly: (model2 === "best_match" ? [...CORE, ...EXTRA] : CORE).join(",")
+      hourly: (model2 === "best_match" ? [...CORE, ...EXTRA] : PROBABILITY_MODELS.includes(model2) ? [...CORE, "precipitation_probability"] : CORE).join(",")
     };
     if (model2 === CLAEF.id) p.forecast_hours = CLAEF.horizon;
     if (model2 === "best_match") {
@@ -1019,10 +1022,24 @@ label {
 
   // src/ui/messages.en.js
   var messages_en_default = {
-    "verification.weights": "Provisional: C-LAEF receives 75% in the Alpine region for the first 48 hours. Available models fill missing values. Previous weights apply from 48 hours.",
+    "prob.title": "Precipitation chance \xB7 next 24 hours",
+    "prob.method": "Each hour uses the average of available ICON, ECMWF and GFS probabilities for more than 0.1 mm. C-LAEF contributes to amounts only here. * Best Match fills hours with no ensemble values.",
+    "prob.hour": "Precipitation chance",
+    "prob.one": "This hour \xB7 1 ensemble",
+    "prob.many": "This hour \xB7 {count} ensembles",
+    "prob.missing": "No probability available",
+    "prob.fallback": "This hour \xB7 Best Match fallback",
+    "prob.note": "Hourly percentages average the available ensembles. Best Match fills gaps. Precipitation icons appear above 50% when a probability is available.",
+    "prob.other": "Best Match provides current conditions, weather codes, feels-like temperature, humidity, wind direction, rain and snow split, UV and visibility. Forecast icons also use the hourly probability and amount.",
+    "prob.blend": "Wettra",
+    "prob.model": "Model",
+    "prob.score": "Brier score",
+    "prob.paired": "Wettra on same hours",
+    "prob.explain": "Lower is better. Zero means perfect forecasts. Each score is the mean squared error for more than 0.1 mm in an hour against ERA5 reanalysis. Compare each model with Wettra on the same hours. Wettra\u2019s own row covers all hours with ensemble data across both periods. Best Match is a benchmark. Hours with only Best Match are excluded.",
+    "verification.retention": "snapshots for this location. Up to one every six hours for 98 days. Each stores 48 hours of physical variables and up to 16 days of hourly precipitation probabilities while you use the app.",
+    "verification.wait": "ERA5 evaluation needs forecasts saved at least nine days ago. Probability scores use available ensembles. The C-LAEF comparison requires all four models.",
+    "verification.weights": "For amounts, temperature, wind, pressure and cloud cover, C-LAEF provisionally receives 75% in the Alpine region for the first 48 hours. Available models fill missing values. Previous weights apply from 48 hours.",
     "verification.weightDetails": "Before 48 h: C-LAEF 75%, ICON 12.5%, ECMWF 7.5%, GFS 5%. Without C-LAEF: ICON 50%, ECMWF 30%, GFS 20%. From 48 h: ICON 40% (from 120 h: 25%), ECMWF 45%, GFS 30%, normalized. With a 75% weight, the precipitation and gust weighted medians equal C-LAEF. Our evaluation has not yet validated this setting.",
-    "verification.retention": "snapshots for this location. At most one every six hours, retaining the next 48 hours. Retention: 98 days, up to 392 records. Collected only while using the app. Export local data regularly for long-term comparisons.",
-    "verification.wait": "ERA5 evaluation needs forecasts saved at least nine days ago. C-LAEF, ICON, ECMWF and GFS must all have the variable being compared. The provisional weight remains 75%.",
     "verification.loading": "Comparing saved forecasts with ERA5\u2026",
     "verification.method": "Exploratory ERA5 proxy comparison, not independent station measurements. Matched hours for all candidates; horizons measured from retrieval, not model initialization. One value per UTC hour, horizon and variable. Metric units. 0% = previous consensus, 100% = C-LAEF alone. No automatic weight changes.",
     "verification.split": "Later validation data from {date} (UTC). Up to 30 reference days per evaluation. Failed days: {failed}. Adjacent hours are not independent samples.",
@@ -1179,7 +1196,7 @@ label {
     "legacy:Thunderstorm with hail": "Thunderstorm with hail",
     "legacy:Unknown": "Unknown",
     "legacy:Sky": "Sky",
-    "legacy:Rain %": "Rain %",
+    "legacy:Precip. %": "Precip. %",
     "legacy:Precip. / h": "Precip. / h",
     "legacy:Rain / h": "Rain / h",
     "legacy:Snow cm": "Snow cm",
@@ -1254,7 +1271,6 @@ label {
     "legacy:No hourly data in this period. Refresh when online.": "No hourly data in this period. Refresh when online.",
     "legacy:No data for this variable": "No data for this variable",
     "legacy:Radar could not load. The map is still usable; try again later. Existing frames may be old.": "Radar could not load. The map is still usable; try again later. Existing frames may be old.",
-    "legacy:Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.": "Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.",
     "legacy:Delete ": "Delete ",
     "legacy:Erase all Wettra settings, locations, cached weather and local scores?": "Erase all Wettra settings, locations, cached weather and local scores?",
     "legacy:Weather cache cleared. Current screen stays available.": "Weather cache cleared. Current screen stays available.",
@@ -1276,7 +1292,6 @@ label {
     "legacy:This is an experimental heuristic, not a proven improvement over any provider. Alpine terrain and thunderstorms can differ sharply within one model grid cell.": "This is an experimental heuristic, not a proven improvement over any provider. Alpine terrain and thunderstorms can differ sharply within one model grid cell.",
     "legacy:ICON gets the most influence in the first 48 hours. ECMWF takes the lead farther out. We renormalize weights whenever a model or variable is missing.": "ICON gets the most influence in the first 48 hours. ECMWF takes the lead farther out. We renormalize weights whenever a model or variable is missing.",
     "legacy:Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.": "Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.",
-    "legacy:Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.": "Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.",
     "legacy:Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.": "Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.",
     "legacy:Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.": "Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.",
     "legacy:A small historical sample, not a 30-year climate normal. Uses ten daily ERA5 requests, cached locally.": "A small historical sample, not a 30-year climate normal. Uses ten daily ERA5 requests, cached locally.",
@@ -1412,10 +1427,24 @@ label {
 
   // src/ui/messages.de.js
   var messages_de_default = {
-    "verification.weights": "Vorl\xE4ufig: C-LAEF erh\xE4lt im Alpenraum 75 % f\xFCr die ersten 48 Stunden. Fehlende Werte werden durch die verf\xFCgbaren Modelle ersetzt. Ab 48 Stunden gelten die bisherigen Gewichte.",
+    "prob.title": "Chance auf Niederschlag \xB7 n\xE4chste 24 Stunden",
+    "prob.method": "F\xFCr mehr als 0,1 mm pro Stunde gilt der Mittelwert der verf\xFCgbaren Wahrscheinlichkeiten von ICON, ECMWF und GFS. C-LAEF beeinflusst hier nur die Menge. * Best Match f\xFCllt Stunden ohne Ensemblewerte.",
+    "prob.hour": "Chance auf Niederschlag",
+    "prob.one": "Diese Stunde \xB7 1 Ensemble",
+    "prob.many": "Diese Stunde \xB7 {count} Ensembles",
+    "prob.missing": "Keine Wahrscheinlichkeit verf\xFCgbar",
+    "prob.fallback": "Diese Stunde \xB7 Ersatzwert von Best Match",
+    "prob.note": "Pro Stunde wird der Mittelwert der verf\xFCgbaren Ensemble-Wahrscheinlichkeiten angezeigt. Best Match f\xFCllt L\xFCcken. Bei bekannter Wahrscheinlichkeit erscheinen Niederschlagssymbole erst \xFCber 50 %.",
+    "prob.other": "Best Match liefert aktuelle Bedingungen, Wettercodes, gef\xFChlte Temperatur, Luftfeuchtigkeit, Windrichtung, Regen- und Schneeanteile, UV und Sichtweite. Prognosesymbole ber\xFCcksichtigen auch die st\xFCndliche Wahrscheinlichkeit und Menge.",
+    "prob.blend": "Wettra",
+    "prob.model": "Modell",
+    "prob.score": "Brier-Score",
+    "prob.paired": "Wettra in denselben Stunden",
+    "prob.explain": "Kleinere Werte sind besser. Null bedeutet fehlerfreie Prognosen. Der Wert misst den mittleren quadratischen Fehler f\xFCr mehr als 0,1 mm pro Stunde im Vergleich zur ERA5-Reanalyse. Vergleiche jedes Modell mit Wettra in denselben Stunden. Die Wettra-Zeile umfasst alle Stunden mit Ensemblewerten aus beiden Zeitr\xE4umen. Best Match dient zum Vergleich. Stunden mit ausschlie\xDFlich Best Match bleiben au\xDFen vor.",
+    "verification.retention": "Momentaufnahmen f\xFCr diesen Ort. Bei Nutzung der App h\xF6chstens eine alle sechs Stunden f\xFCr 98 Tage. Jede enth\xE4lt 48 Stunden Wetterwerte und bis zu 16 Tage st\xFCndliche Niederschlagswahrscheinlichkeiten.",
+    "verification.wait": "F\xFCr die ERA5-Auswertung werden mindestens neun Tage alte Prognosen ben\xF6tigt. F\xFCr die Wahrscheinlichkeit z\xE4hlen verf\xFCgbare Ensembles. F\xFCr den C-LAEF-Vergleich sind alle vier Modelle erforderlich.",
+    "verification.weights": "F\xFCr Mengen, Temperatur, Wind, Druck und Bew\xF6lkung erh\xE4lt C-LAEF vorl\xE4ufig im Alpenraum 75 % f\xFCr die ersten 48 Stunden. Fehlende Werte werden durch die verf\xFCgbaren Modelle ersetzt. Ab 48 Stunden gelten die bisherigen Gewichte.",
     "verification.weightDetails": "Bis 48 h: C-LAEF 75 %, ICON 12,5 %, ECMWF 7,5 %, GFS 5 %. Ohne C-LAEF: ICON 50 %, ECMWF 30 %, GFS 20 %. Ab 48 h: ICON 40 % (ab 120 h: 25 %), ECMWF 45 %, GFS 30 %, jeweils normalisiert. Bei Niederschlag und B\xF6en entspricht der gewichtete Median mit 75 % dem C-LAEF-Wert. Diese Einstellung ist noch nicht durch unsere Auswertung best\xE4tigt.",
-    "verification.retention": "Momentaufnahmen f\xFCr diesen Ort. H\xF6chstens eine je sechs Stunden, mit den n\xE4chsten 48 Stunden. Aufbewahrung: 98 Tage, bis zu 392 Eintr\xE4ge. Sammlung nur bei Nutzung der App. F\xFCr langfristige Vergleiche regelm\xE4\xDFig lokale Daten exportieren.",
-    "verification.wait": "F\xFCr die ERA5-Auswertung werden mindestens neun Tage alte Prognosen ben\xF6tigt. C-LAEF, ICON, ECMWF und GFS m\xFCssen je Messgr\xF6\xDFe gleichzeitig vorliegen. Die Gewichtung bleibt vorl\xE4ufig bei 75 %.",
     "verification.loading": "Gespeicherte Prognosen werden mit ERA5 verglichen \u2026",
     "verification.method": "Explorativer Vergleich mit ERA5-N\xE4herung, keine unabh\xE4ngigen Stationsmessungen. Gleiche Stunden f\xFCr alle Varianten; Zeitr\xE4ume ab Abrufzeit, nicht Modellstart. Ein Wert je UTC-Stunde, Zeitraum und Messgr\xF6\xDFe. Einheiten im metrischen System. 0 % = bisheriger Konsens, 100 % = C-LAEF allein. Keine automatische Gewichtsanpassung.",
     "verification.split": "Sp\xE4tere Pr\xFCfdaten ab {date} (UTC). Bis zu 30 Referenztage pro Auswertung. Nicht geladene Tage: {failed}. Benachbarte Stunden sind keine unabh\xE4ngigen Stichproben.",
@@ -1572,7 +1601,7 @@ label {
     "legacy:Thunderstorm with hail": "Gewitter mit Hagel",
     "legacy:Unknown": "Unbekannt",
     "legacy:Sky": "Himmel",
-    "legacy:Rain %": "Regen %",
+    "legacy:Precip. %": "Nied. %",
     "legacy:Precip. / h": "Niederschlag / h",
     "legacy:Rain / h": "Regen / h",
     "legacy:Snow cm": "Schnee cm",
@@ -1647,7 +1676,6 @@ label {
     "legacy:No hourly data in this period. Refresh when online.": "Keine Stundendaten f\xFCr diesen Zeitraum. Aktualisiere, sobald du online bist.",
     "legacy:No data for this variable": "Keine Daten f\xFCr diesen Wert",
     "legacy:Radar could not load. The map is still usable; try again later. Existing frames may be old.": "Radar konnte nicht geladen werden. Die Karte bleibt nutzbar; versuche es sp\xE4ter erneut. Vorhandene Bilder k\xF6nnen veraltet sein.",
-    "legacy:Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.": "Temperatur und Niederschlagsmenge: Modellkonsens. Niederschlagswahrscheinlichkeit: Open-Meteo Best Match. Bei h\xF6chstens 50 % zeigen Stunden- und Tagesprognosen die Bew\xF6lkung anstelle von Regen, Nieselregen, Schnee oder Schauern.",
     "legacy:Delete ": "L\xF6schen: ",
     "legacy:Erase all Wettra settings, locations, cached weather and local scores?": "Alle Wettra-Einstellungen, Orte, Wetterdaten und lokalen Bewertungen l\xF6schen?",
     "legacy:Weather cache cleared. Current screen stays available.": "Wettercache geleert. Die aktuelle Ansicht bleibt verf\xFCgbar.",
@@ -1669,7 +1697,6 @@ label {
     "legacy:This is an experimental heuristic, not a proven improvement over any provider. Alpine terrain and thunderstorms can differ sharply within one model grid cell.": "Dies ist eine experimentelle Heuristik und keine nachgewiesene Verbesserung gegen\xFCber einem Anbieter. Im Alpenraum und bei Gewittern kann sich das Wetter innerhalb einer Modellgitterzelle stark unterscheiden.",
     "legacy:ICON gets the most influence in the first 48 hours. ECMWF takes the lead farther out. We renormalize weights whenever a model or variable is missing.": "ICON erh\xE4lt in den ersten 48 Stunden den gr\xF6\xDFten Einfluss. F\xFCr l\xE4ngere Zeitr\xE4ume wird ECMWF st\xE4rker gewichtet. Fehlt ein Modell oder Wetterwert, werden die \xFCbrigen Gewichte neu normiert.",
     "legacy:Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.": "Temperatur, Luftdruck, Windgeschwindigkeit und Bew\xF6lkung verwenden nach Vorlaufzeit gewichtete Mittelwerte. F\xFCr st\xFCndlichen Niederschlag und B\xF6en werden gewichtete Mediane genutzt, um Ausrei\xDFer einzelner Modelle zu begrenzen. Extreme k\xF6nnen dabei untergehen; beachte bei Gefahren die offiziellen Warnungen.",
-    "legacy:Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.": "Niederschlagswahrscheinlichkeit, Wettersymbole, gef\xFChlte Temperatur, Luftfeuchtigkeit, Windrichtung, Regen-/Schneeaufteilung, UV und Sichtweite stammen von Best Match. Diese Werte werden nicht aus dem Modellkonsens berechnet und k\xF6nnen davon abweichen. Das aktuelle Wetter ist eine Modellsch\xE4tzung von Best Match, keine Stationsmessung.",
     "legacy:Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.": "Best Match z\xE4hlt nie als zus\xE4tzliche Stimme im Konsens. Fehlt ein Wert bei allen explizit ausgew\xE4hlten Modellen, erg\xE4nzt Best Match die L\xFCcke. Tagesmengen sowie H\xF6chst- und Tiefstwerte werden aus dem Stundenkonsens berechnet; die t\xE4gliche Niederschlagswahrscheinlichkeit ist der h\xF6chste Stundenwert.",
     "legacy:Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.": "Der Abrufzeitpunkt ist nicht der Modellstart. Die kostenlose Prognoseantwort enth\xE4lt keinen verl\xE4sslichen Zeitstempel des Modelllaufs.",
     "legacy:A small historical sample, not a 30-year climate normal. Uses ten daily ERA5 requests, cached locally.": "Eine kleine historische Stichprobe, kein 30-j\xE4hriges Klimamittel. Es werden zehn t\xE4gliche ERA5-Abfragen verwendet und lokal gespeichert.",
@@ -2189,6 +2216,136 @@ label {
     }
   }
 
+  // src/weather/probability.js
+  function validChance(p) {
+    return Number.isFinite(p) && p >= 0 && p <= 100;
+  }
+  function combineChance(values, fallback) {
+    const inputs = PROBABILITY_MODELS.map((id) => values[id]).filter(validChance);
+    return {
+      precipitation_probability: inputs.length ? inputs.reduce((sum, p) => sum + p, 0) / inputs.length : validChance(fallback) ? fallback : null,
+      probabilitySources: inputs.length
+    };
+  }
+
+  // src/weather/probabilityJournal.js
+  var PROBABILITY_BANDS = [
+    "0\u201324",
+    "24\u201348",
+    "48\u2013120",
+    "120\u2013240",
+    "240\u2013384"
+  ];
+  var ends = [24, 48, 120, 240, 384];
+  var tracked = [...PROBABILITY_MODELS, "best_match"];
+  var firstHour = (issued) => Math.ceil(issued / 36e5) * 3600;
+  function packChances(models2, issued) {
+    const start = firstHour(issued);
+    const series = {};
+    for (const { id, rows: rows2 } of models2) {
+      if (!tracked.includes(id)) continue;
+      const values = Array(384).fill(null);
+      for (const { time: time2, precipitation_probability: p } of rows2) {
+        const i = (time2 - start) / 3600;
+        if (Number.isInteger(i) && i >= 0 && i < values.length && validChance(p))
+          values[i] = p;
+      }
+      while (values.length && values.at(-1) === null) values.pop();
+      if (!values.length) continue;
+      series[id] = values.every((p) => p === null || Number.isInteger(p)) ? values.map((p) => p === null ? "-" : String.fromCharCode(65 + p)).join("") : values;
+    }
+    return series;
+  }
+  function* chanceHours(snapshot2) {
+    const start = firstHour(snapshot2.issued);
+    const series = snapshot2.probabilities;
+    if (!series) return;
+    const inputs = tracked.map((id) => [id, series[id]]).filter(([, a]) => typeof a === "string" || Array.isArray(a));
+    const length = Math.min(384, Math.max(0, ...inputs.map(([, a]) => a.length)));
+    for (let i = 0; i < length; i++) {
+      const values = {};
+      for (const [id, a] of inputs) {
+        const p = typeof a === "string" ? a.charCodeAt(i) - 65 : a[i];
+        if (validChance(p)) values[id] = p;
+      }
+      if (PROBABILITY_MODELS.some((id) => validChance(values[id])))
+        yield { time: start + i * 3600, values };
+    }
+  }
+  function brierScores(ordered, observations) {
+    const bands = {};
+    const seen = /* @__PURE__ */ new Set();
+    for (const snapshot2 of ordered) {
+      for (const { time: time2, values } of chanceHours(snapshot2)) {
+        const mm = observations.get(time2)?.precipitation;
+        if (!Number.isFinite(mm) || mm < 0) continue;
+        const lead = (time2 - snapshot2.issued / 1e3) / 3600;
+        const band = PROBABILITY_BANDS[ends.findIndex((end) => lead < end)];
+        const key2 = band + ":" + time2;
+        if (!band || seen.has(key2)) continue;
+        seen.add(key2);
+        const event = mm > 0.1 ? 1 : 0;
+        const loss = (p) => (p / 100 - event) ** 2;
+        const blend = combineChance(values).precipitation_probability;
+        const group = bands[band] ??= {};
+        for (const [id, p] of Object.entries({ ...values, blend })) {
+          const stats = group[id] ??= { n: 0, squared: 0, paired: 0 };
+          stats.n++;
+          stats.squared += loss(p);
+          stats.paired += loss(blend);
+        }
+      }
+    }
+    return bands;
+  }
+
+  // src/ui/probabilityView.js
+  function chanceText(p) {
+    return validChance(p) ? fmt(p) + "%" : "\u2014";
+  }
+  function chanceSource(row) {
+    if (!validChance(row?.precipitation_probability)) return t("prob.missing");
+    const count = row.probabilitySources;
+    if (!Number.isInteger(count) || count < 1 || count > PROBABILITY_MODELS.length)
+      return t("prob.fallback");
+    return t(count === 1 ? "prob.one" : "prob.many", { count });
+  }
+  var models = MODELS.filter((m) => PROBABILITY_MODELS.includes(m.id));
+  function chanceTable(data, rows2) {
+    if (!rows2.length) return "";
+    const maps = models.map(
+      (m) => new Map(
+        data.models.find((model2) => model2.id === m.id)?.rows.map((r) => [r.time, r.precipitation_probability]) || []
+      )
+    );
+    return '<section class="card" data-probabilities><h2>' + t("prob.title") + '</h2><p class="footnote">' + t("prob.method") + '</p><div class="scroll"><table><thead><tr><th>Hour</th>' + models.map((m) => "<th>" + m.name + "</th>").join("") + "<th>" + t("prob.blend") + "</th></tr></thead><tbody>" + rows2.map(
+      (row) => "<tr><td>" + time(row.time) + "</td>" + maps.map((map) => "<td>" + chanceText(map.get(row.time)) + "</td>").join("") + "<td>" + chanceText(row.precipitation_probability) + (validChance(row.precipitation_probability) && !row.probabilitySources ? " *" : "") + "</td></tr>"
+    ).join("") + "</tbody></table></div></section>";
+  }
+  function brierHTML(bands) {
+    let html = "";
+    for (const band of PROBABILITY_BANDS) {
+      const group = bands?.[band];
+      if (!group) continue;
+      let rows2 = "";
+      for (const { id, name } of [
+        ...models,
+        { id: "best_match", name: "Best Match" },
+        { id: "blend", name: t("prob.blend") }
+      ]) {
+        const s = group[id];
+        if (!Number.isSafeInteger(s?.n) || s.n <= 0 || ![s.squared, s.paired].every(
+          (x) => Number.isFinite(x) && x >= 0 && x <= s.n
+        ))
+          continue;
+        rows2 += "<tr><td>" + esc(name) + "</td><td>" + s.n + "</td><td>" + fmt(s.squared / s.n, 3) + "</td><td>" + (id === "blend" ? "\u2014" : fmt(s.paired / s.n, 3)) + "</td></tr>";
+      }
+      if (rows2)
+        html += "<h4>" + band + ' h</h4><div class="scroll"><table><thead><tr>' + ["prob.model", "verification.hours", "prob.score", "prob.paired"].map((k) => "<th>" + t(k) + "</th>").join("") + "</tr></thead><tbody>" + rows2 + "</tbody></table></div>";
+    }
+    return html ? "<section data-brier><h3>" + t("prob.score") + '</h3><p class="footnote">' + t("prob.explain") + "</p>" + html + "</section>" : "";
+  }
+
   // src/ui/locationsView.js
   function locationControls() {
     const fav = Store.get("favorites", []);
@@ -2249,12 +2406,12 @@ label {
   function weight(id, lead) {
     return id === "icon_seamless" ? lead < 48 ? 0.5 : lead < 120 ? 0.4 : 0.25 : id === "ecmwf_ifs025" ? lead < 48 ? 0.3 : 0.45 : lead < 48 ? 0.2 : 0.3;
   }
-  function consensus(base, models, now = Date.now() / 1e3) {
-    const maps = models.map((m) => ({
+  function consensus(base, models2, now = Date.now() / 1e3) {
+    const maps = models2.map((m) => ({
       ...m,
       map: new Map(m.rows.map((r) => [r.time, r]))
     }));
-    const times = base?.rows?.map((r) => r.time) || [...new Set(models.flatMap((m) => m.rows.map((r) => r.time)))].sort(
+    const times = base?.rows?.map((r) => r.time) || [...new Set(models2.flatMap((m) => m.rows.map((r) => r.time)))].sort(
       (a, b) => a - b
     );
     const bm = new Map((base?.rows || []).map((r) => [r.time, r]));
@@ -2265,6 +2422,10 @@ label {
         contributors: 0,
         tempSpread: null
       };
+      const chances = Object.fromEntries(
+        maps.map(({ id, map }) => [id, map.get(t2)?.precipitation_probability])
+      );
+      Object.assign(out, combineChance(chances, out.precipitation_probability));
       for (const k of CORE) {
         const a = maps.map((m) => ({
           v: m.map.get(t2)?.[k],
@@ -2900,14 +3061,14 @@ label {
       return locationControls() + empty() + nowcastCard() + '<section class="card radar-entry"><h2>Weather radar</h2>' + radarContent() + "</section>";
     const data = state.data, rs = upcoming(), h = rs[0] || {}, c = data.current || h, days = daily(data.rows), today = days.find((d) => d.date === dateKey(Date.now() / 1e3)) || days[0], co = forecastCondition(data.current ? currentDisplayRow(c, data.rows) : c);
     const ai = data.astro?.time?.findIndex((t2) => dateKey(t2) === today?.date) ?? -1;
-    return locationControls() + '<div class="weather-columns"><div><section class="hero"><div class="condition-icon">' + co[0] + '</div><div class="temperature">' + temp(c.temperature_2m) + '</div><div class="condition">' + co[1] + '</div><p class="muted">Feels like ' + temp(c.apparent_temperature) + " \xB7 H " + temp(today?.high) + " / L " + temp(today?.low) + '</p><div class="pill">' + (data.current ? "Current model estimate \xB7 " + time(c.time) : "Hourly consensus estimate") + '</div></section><section class="card"><div class="sectionhead"><h2>Next 24 hours</h2><button data-view="hourly">Details</button></div>' + hourstrip(rs.slice(0, 24)) + "<small>Temperature & precipitation amount: consensus. Probability: Open-Meteo Best Match. At 50% or less, hourly and daily forecasts show cloud cover instead of rain, drizzle, snow or showers.</small></section>" + nowcastCard() + warningsCard() + '<section class="card radar-entry"><div class="sectionhead"><h2>Weather radar</h2></div>' + radarContent() + '</section></div><div><section class="card days"><div class="sectionhead"><h2>' + days.length + '-day outlook</h2><span class="tag">Tap a day</span></div>' + days.map(
+    return locationControls() + '<div class="weather-columns"><div><section class="hero"><div class="condition-icon">' + co[0] + '</div><div class="temperature">' + temp(c.temperature_2m) + '</div><div class="condition">' + co[1] + '</div><p class="muted">Feels like ' + temp(c.apparent_temperature) + " \xB7 H " + temp(today?.high) + " / L " + temp(today?.low) + '</p><div class="pill">' + (data.current ? "Current model estimate \xB7 " + time(c.time) : "Hourly consensus estimate") + '</div></section><section class="card"><div class="sectionhead"><h2>Next 24 hours</h2><button data-view="hourly">Details</button></div>' + hourstrip(rs.slice(0, 24)) + "<small>" + t("prob.note") + "</small></section>" + nowcastCard() + warningsCard() + '<section class="card radar-entry"><div class="sectionhead"><h2>Weather radar</h2></div>' + radarContent() + '</section></div><div><section class="card days"><div class="sectionhead"><h2>' + days.length + '-day outlook</h2><span class="tag">Tap a day</span></div>' + days.map(
       (d, i) => '<details><summary class="dayrow"><span>' + esc(
         d.date === dateKey(Date.now() / 1e3) ? "Today" : time(d.time, { weekday: "short", day: "numeric" })
-      ) + "</span><span>" + forecastCondition(dailyDisplayRow(d))[0] + '</span><div><div class="bar"></div><small class="blue">' + rain(d.precip) + '</small></div><span class="daytemp"><span class="muted">' + temp(d.low) + "</span> " + temp(d.high) + '</span></summary><div class="dayextra"><p>Precipitation chance ' + fmt(d.prob) + "% \xB7 Wind " + wind(d.wind) + " \xB7 Gusts " + wind(d.gust) + '</p><p class="footnote">' + (i >= 7 ? "Long-range trend: lower confidence. " : "") + (d.complete ? "" : "Partial day. ") + "Daily precipitation chance is the maximum hourly probability.</p>" + hourstrip(d.rows) + "</div></details>"
+      ) + "</span><span>" + forecastCondition(dailyDisplayRow(d))[0] + '</span><div><div class="bar"></div><small class="blue">' + rain(d.precip) + '</small></div><span class="daytemp"><span class="muted">' + temp(d.low) + "</span> " + temp(d.high) + '</span></summary><div class="dayextra"><p>Precipitation chance ' + chanceText(d.prob) + " \xB7 Wind " + wind(d.wind) + " \xB7 Gusts " + wind(d.gust) + '</p><p class="footnote">' + (i >= 7 ? "Long-range trend: lower confidence. " : "") + (d.complete ? "" : "Partial day. ") + "Daily precipitation chance is the maximum hourly probability.</p>" + hourstrip(d.rows) + "</div></details>"
     ).join("") + '</section></div></div><section class="card"><div class="sectionhead"><h2>At a glance</h2><small>Current model / nearest hour</small></div><div class="grid">' + metric(
       "Precipitation chance",
-      fmt(h.precipitation_probability) + "%",
-      "This hour \xB7 Best Match"
+      chanceText(h.precipitation_probability),
+      chanceSource(h)
     ) + metric(
       "Hourly precipitation",
       rain(h.precipitation) + "/h",
@@ -2961,7 +3122,7 @@ label {
     const cols = [
       ["temperature_2m", "Temp"],
       ["apparent_temperature", "Feels"],
-      ["precipitation_probability", "Rain %"],
+      ["precipitation_probability", "Precip. %"],
       ["precipitation", "Precip. / h"],
       ["rain", "Rain / h"],
       ["snowfall", "Snow cm"],
@@ -3158,12 +3319,13 @@ label {
   var JOURNAL_DAYS = 98;
   var JOURNAL_LIMIT = JOURNAL_DAYS * 4;
   var unpackRow = (r) => Array.isArray(r) ? Object.fromEntries(["time", ...CORE].map((k, i) => [k, r[i] ?? null])) : r;
-  function snapshot(models, issued) {
+  function snapshot(models2, issued, base) {
     return {
       schema: 2,
       bucket: Math.floor(issued / 216e5),
       issued,
-      models: models.map((m) => ({
+      probabilities: packChances(base ? [...models2, base] : models2, issued),
+      models: models2.map((m) => ({
         id: m.id,
         rows: m.rows.filter(
           (r) => r.time >= issued / 1e3 && r.time < issued / 1e3 + 172800
@@ -3277,6 +3439,7 @@ label {
         }
       }
     }
+    result.brier = brierScores(ordered, obs);
     return result;
   }
 
@@ -3291,6 +3454,8 @@ label {
         failed: result.failedDays || 0
       })
     ) + "</p>";
+    const probability = brierHTML(result.brier);
+    html = probability + html;
     let count = 0;
     for (const band of HORIZONS)
       for (const [i, metric2] of METRICS.entries()) {
@@ -3321,7 +3486,7 @@ label {
           html += "</tbody></table></div>";
         }
       }
-    return html + (count ? "" : "<p>" + esc(t("verification.noPairs")) + "</p>");
+    return html + (count || probability ? "" : "<p>" + esc(t("verification.noPairs")) + "</p>");
   }
 
   // src/weather/normalize.js
@@ -3337,6 +3502,8 @@ label {
       for (const [k, a] of Object.entries(d.hourly)) {
         if (k !== "time") row[k] = Array.isArray(a) && finite5(a[i]) ? a[i] : null;
       }
+      if ("precipitation_probability" in row && (!validChance(row.precipitation_probability) || d.hourly_units?.precipitation_probability != null && d.hourly_units.precipitation_probability !== "%"))
+        row.precipitation_probability = null;
       return row;
     });
   }
@@ -3425,10 +3592,10 @@ label {
       ).values()
     ];
   }
-  function saveSnapshots(l, models, issued) {
+  function saveSnapshots(l, models2, issued, base) {
     const k = "journal:" + key(l), old = Store.get(k, []);
     if (old.some((x) => x.bucket === Math.floor(issued / 216e5))) return;
-    const next = [...old, snapshot(models, issued)].filter((x) => x.issued > issued - JOURNAL_DAYS * 864e5).slice(-JOURNAL_LIMIT);
+    const next = [...old, snapshot(models2, issued, base)].filter((x) => x.issued > issued - JOURNAL_DAYS * 864e5).slice(-JOURNAL_LIMIT);
     return Store.set(k, next);
   }
   function scoresHTML(s) {
@@ -3453,13 +3620,14 @@ label {
     }
     target.textContent = t("verification.loading");
     const current = () => seq === state.seq && state.view === "models" && $("scoreMessage") === target;
-    const dates = [
-      ...new Set(
-        eligible.flatMap(
-          (s) => s.models.flatMap((m) => m.rows.map((r) => dateKey(unpackRow(r).time)))
-        )
-      )
-    ].sort();
+    const cutoff = Date.now() / 1e3 - 7 * 86400;
+    const times = /* @__PURE__ */ new Set();
+    for (const s of eligible) {
+      for (const m of s.models)
+        for (const row of m.rows) times.add(unpackRow(row).time);
+      for (const { time: time2 } of chanceHours(s)) times.add(time2);
+    }
+    const dates = [...new Set([...times].filter((time2) => time2 <= cutoff).map((time2) => dateKey(time2)))].sort();
     const observations = [];
     const selected = dates.slice(-30);
     let failedDays = 0;
@@ -3472,7 +3640,7 @@ label {
       }
     }
     if (!current()) return;
-    const out = evaluate(eligible, observations);
+    const out = evaluate(eligible, observations.filter((row) => row.time <= cutoff));
     out.failedDays = failedDays;
     out.requestedDays = selected.length;
     Store.set("verification:" + key(l), out);
@@ -3488,18 +3656,18 @@ label {
     const d = state.data, h = upcoming()[0], snaps = readSnapshots(state.location), scores = Store.get("scores:" + key(state.location)), verification = Store.get("verification:" + key(state.location));
     return '<h2 class="headline">Behind the forecast</h2><section class="card"><h3>Regional detail. Global perspective.</h3><p class="muted">' + t("verification.weights") + '</p><p class="footnote">This is an experimental heuristic, not a proven improvement over any provider. Alpine terrain and thunderstorms can differ sharply within one model grid cell.</p></section>' + visibleModels.map((m) => {
       const model2 = d?.models.find((x) => x.id === m.id), r = model2?.rows.find((x) => x.time === h?.time);
-      return '<section class="card"><div class="sectionhead"><h2>' + m.name + '</h2><span class="pill">' + (m.regional ? t(model2 ? "geosphere.comparison" : "geosphere.unavailable") : model2 ? "Available" : "Unavailable") + '</span></div><p class="muted">' + (m.regional ? t(m.detail) : m.detail) + '</p><div class="grid" style="margin-top:16px">' + metric("Next hour", temp(r?.temperature_2m)) + metric("Precipitation", rain(r?.precipitation)) + metric("Wind", wind(r?.wind_speed_10m)) + '</div><p class="footnote">Retrieved ' + (d ? time(d.savedAt / 1e3) : "\u2014") + (m.regional ? " \xB7 " + t("geosphere.shadow") + "</p></section>" : " \xB7 Only non-null hours contribute.</p></section>");
-    }).join("") + (d ? '<section class="card"><h2>Next 24 hours \xB7 temperature</h2><div class="scroll"><table><thead><tr><th>Hour</th>' + visibleModels.map((m) => "<th>" + m.name + "</th>").join("") + "<th>Consensus</th></tr></thead><tbody>" + upcoming().slice(0, 24).map(
+      return '<section class="card"><div class="sectionhead"><h2>' + m.name + '</h2><span class="pill">' + (m.regional ? t(model2 ? "geosphere.comparison" : "geosphere.unavailable") : model2 ? "Available" : "Unavailable") + '</span></div><p class="muted">' + (m.regional ? t(m.detail) : m.detail) + '</p><div class="grid" style="margin-top:16px">' + metric("Next hour", temp(r?.temperature_2m)) + metric("Precipitation", rain(r?.precipitation)) + metric("Wind", wind(r?.wind_speed_10m)) + (m.regional ? "" : metric(t("prob.hour"), chanceText(r?.precipitation_probability))) + '</div><p class="footnote">Retrieved ' + (d ? time(d.savedAt / 1e3) : "\u2014") + (m.regional ? " \xB7 " + t("geosphere.shadow") + "</p></section>" : " \xB7 Only non-null hours contribute.</p></section>");
+    }).join("") + (d ? chanceTable(d, upcoming().slice(0, 24)) : "") + (d ? '<section class="card"><h2>Next 24 hours \xB7 temperature</h2><div class="scroll"><table><thead><tr><th>Hour</th>' + visibleModels.map((m) => "<th>" + m.name + "</th>").join("") + "<th>Consensus</th></tr></thead><tbody>" + upcoming().slice(0, 24).map(
       (r) => "<tr><td>" + time(r.time) + "</td>" + visibleModels.map(
         (m) => "<td>" + temp(
           d.models.find((x) => x.id === m.id)?.rows.find((x) => x.time === r.time)?.temperature_2m
         ) + "</td>"
       ).join("") + "<td>" + temp(r.temperature_2m) + "</td></tr>"
-    ).join("") + "</tbody></table></div></section>" : "") + '<section class="card stack"><h2>How consensus works</h2><p>Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.</p><p>Precipitation probability, weather icons, feels-like, humidity, direction, rain/snow split, UV and visibility come from Best Match. These fields are not recomputed from the consensus and may differ. Current weather is a model estimate from Best Match, not a weather station.</p><p>Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.</p><p>' + t("verification.weightDetails") + '</p><p class="footnote">Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.</p></section><section class="card stack"><h2>Local forecast journal</h2><p>' + snaps.length + " " + t("verification.retention") + '</p><button data-action="score">Evaluate mature forecasts</button><div id="scoreMessage">' + (verification?.schema === 2 ? verificationHTML(verification) : scores ? scoresHTML(scores) : '<p class="footnote">' + t("verification.wait") + "</p>") + "</div></section>";
+    ).join("") + "</tbody></table></div></section>" : "") + '<section class="card stack"><h2>How consensus works</h2><p>Temperature, pressure, wind speed and cloud cover use lead-time-weighted means. Hourly precipitation and gusts use weighted medians to limit single-model outliers. This can miss extremes; use official warnings for hazards.</p><p>' + t("prob.other") + "</p><p>Best Match is never an additional consensus vote. When all explicit models lack a variable, Best Match fills the gap. Daily totals and highs/lows are calculated from hourly consensus; daily precipitation chance is the highest hourly probability.</p><p>" + t("verification.weightDetails") + '</p><p class="footnote">Retrieval time is not model initialization time. The free forecast response does not expose a reliable run timestamp.</p></section><section class="card stack"><h2>Local forecast journal</h2><p>' + snaps.length + " " + t("verification.retention") + '</p><button data-action="score">Evaluate mature forecasts</button><div id="scoreMessage">' + (verification?.schema === 2 ? verificationHTML(verification) : scores ? scoresHTML(scores) : '<p class="footnote">' + t("verification.wait") + "</p>") + "</div></section>";
   }
 
   // src/app/version.js
-  var APP_VERSION = false ? "development" : "1.6.5.b4";
+  var APP_VERSION = false ? "development" : "1.6.6";
 
   // src/weather/widgetConfig.js
   var WIDGET_DEFAULT = { name: "Graz", latitude: 47.0707, longitude: 15.4395, timezone: "Europe/Vienna" };
@@ -3675,7 +3843,7 @@ label {
     render();
     loadWarnings(l, seq, force);
     loadNowcast(l, force);
-    if (cache && !force && Date.now() - cache.savedAt < settings.refresh * 6e4) {
+    if (cache && cache.rows[0]?.probabilitySources != null && !force && Date.now() - cache.savedAt < settings.refresh * 6e4) {
       updated();
       return;
     }
@@ -3700,7 +3868,7 @@ label {
     if (seq !== state.seq) return;
     const successes = results.flatMap(
       (r) => r.status === "fulfilled" ? [r.value] : []
-    ), base = successes.find((m) => m.id === "best_match"), models = successes.filter((m) => m.id !== "best_match");
+    ), base = successes.find((m) => m.id === "best_match"), models2 = successes.filter((m) => m.id !== "best_match");
     state.busy = false;
     $("refresh").disabled = false;
     if (!successes.length) {
@@ -3718,13 +3886,13 @@ label {
       current: Number.isFinite(base?.raw.current?.time) ? base.raw.current : null,
       astro: Array.isArray(base?.raw.daily?.time) && base.raw.daily.time.every(Number.isFinite) ? base.raw.daily : null,
       base: base?.rows || [],
-      models: models.map(({ id, rows: rows2 }) => ({ id, rows: rows2 })),
+      models: models2.map(({ id, rows: rows2 }) => ({ id, rows: rows2 })),
       failures: ids.filter((id, i) => id !== CLAEF.id && results[i].status === "rejected")
     };
-    state.data.rows = consensus(base, models);
+    state.data.rows = consensus(base, models2);
     Store.set("forecast:" + key(l), state.data);
     prune("forecast:", 8);
-    saveSnapshots(l, models, state.data.savedAt);
+    saveSnapshots(l, models2, state.data.savedAt, base);
     if (state.data.failures.length)
       state.error = {
         key: "forecast.partial",

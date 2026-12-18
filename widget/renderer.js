@@ -43,7 +43,7 @@ export function renderWidget(data, location, family = 'medium') {
   const summary = todaySummary(data, location.timezone);
   const condition = forecastCondition(current || {});
   const chance = Number.isFinite(current?.precipitation_probability)
-    ? value(current.precipitation_probability, ' % Regen')
+    ? value(current.precipitation_probability, ' % Nied.')
     : '';
   const headline = !small && !large
     ? [labels[condition[1]], chance].filter(Boolean).join(' · ')
@@ -54,7 +54,7 @@ export function renderWidget(data, location, family = 'medium') {
   text(row, temperature(current?.temperature_2m, location), small ? 32 : 36);
   if (small) {
     text(w, labels[condition[1]], 12, true);
-    text(w, value(current?.precipitation_probability, ' % Regen'), 12);
+    text(w, value(current?.precipitation_probability, ' % Nied.'), 12);
     footer(w, data, location, true);
     return w;
   }

@@ -131,8 +131,8 @@ test("legacy table templates are localized during migration", async ({
   });
   await page.goto("./");
   await page.locator('#nav [data-view="models"]').click();
-  await expect(page.locator("table")).toContainText("Stunde");
-  await expect(page.locator("table")).not.toContainText("Hour");
+  const headers = page.locator("table thead tr th:first-child");
+  await expect(headers).toHaveText(["Stunde", "Stunde"]);
   await page.locator('#nav [data-view="hourly"]').click();
   await expect(page.locator("table")).toContainText("Gefühlt");
   await expect(page.locator("table")).not.toContainText("Feels");

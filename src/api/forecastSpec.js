@@ -38,6 +38,8 @@ export const MODELS = [
     horizon: 384,
   },
 ];
+// Only these three feeds have distinct, compatible ensemble probabilities.
+export const PROBABILITY_MODELS = ["icon_seamless", "ecmwf_ifs025", "gfs_seamless"];
 export const CLAEF = {
   id: "geosphere_claef_austria",
   name: "GeoSphere C-LAEF",
@@ -59,7 +61,9 @@ export function forecastParams(l, model, days = 16) {
       timeformat: "unixtime",
       forecast_days: model === CLAEF.id ? Math.min(days, 3) : days,
       models: model,
-      hourly: (model === "best_match" ? [...CORE, ...EXTRA] : CORE).join(","),
+      hourly: (model === "best_match" ? [...CORE, ...EXTRA]
+        : PROBABILITY_MODELS.includes(model) ? [...CORE, "precipitation_probability"]
+        : CORE).join(","),
     };
     if (model === CLAEF.id) p.forecast_hours = CLAEF.horizon;
     if (model === "best_match") {
